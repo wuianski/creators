@@ -1,0 +1,391 @@
+"""Main GraphQL Query"""
+type Query {
+  lab(id: ID!): LabType
+  project(id: ID!): ProjectType
+  event(id: ID!): EventType
+  contributor(id: ID!): ContributorType
+  collective(id: ID!): CollectiveType
+  work(id: ID!): WorkType
+  labs(active: Boolean, state: String, limit: Int, offset: Int): [LabType]
+  projects(labId: ID, state: String, active: Boolean, participationType: String, limit: Int, offset: Int): [ProjectType]
+  events(labId: ID, projectId: ID, isPublic: Boolean, limit: Int, offset: Int): [EventType]
+  contributors(search: String, roleId: ID, tagId: ID, limit: Int, offset: Int): ContributorConnection
+  collectives(search: String, limit: Int, offset: Int): CollectiveConnection
+  works(contributorId: ID, typeId: ID, year: Int, limit: Int, offset: Int): WorkConnection
+  tags(limit: Int, offset: Int): [TagType]
+  roles: [ContributorRoleType]
+  workTypes: [WorkTypeMetadata]
+  eventTypes: [EventTypeType]
+  locations: [LocationType]
+  projectsWithParticipants(contributorId: ID, collectiveId: ID, limit: Int, offset: Int): [ProjectType]
+  eventsByDateRange(startDate: String, endDate: String, limit: Int, offset: Int): [EventType]
+}
+
+"""GraphQL type for labs.lab"""
+type LabType {
+  id: ID
+  name: String
+  nameZhTw: String
+  code: String
+  description: String
+  descriptionZhTw: String
+  startDate: String
+  endDate: String
+  state: String
+  active: Boolean
+  color: Int
+  projects: [ProjectType]
+  events: [EventType]
+  projectCount: Int
+  eventCount: Int
+  pressCount: Int
+}
+
+"""GraphQL type for labs.project"""
+type ProjectType {
+  id: ID
+  name: String
+  title: String
+  titleZhTw: String
+  code: String
+  description: String
+  descriptionZhTw: String
+  summary: String
+  summaryZhTw: String
+  startDate: String
+  endDate: String
+  durationDays: Int
+  state: String
+  active: Boolean
+  color: Int
+  sequence: Int
+  participationType: String
+  participationDisplay: String
+  photos: [ProjectPhotoType]
+  image1920Media: MediaType
+  featuredPhotoMedia: MediaType
+  lab: LabType
+  tags: [TagType]
+  events: [EventType]
+  works: [WorkType]
+  press: [PressType]
+  participants: [ContributorType]
+  participantCollectives: [CollectiveType]
+  participantsFromWorks: [ContributorType]
+  participantsCollectiveFromWorks: [CollectiveType]
+  allParticipants: [ContributorType]
+  allParticipantsCollective: [CollectiveType]
+  participantCount: Int
+  participantCollectiveCount: Int
+  workCount: Int
+  eventCount: Int
+  photoCount: Int
+  pressCount: Int
+}
+
+"""GraphQL type for labs.project.photo"""
+type ProjectPhotoType {
+  id: ID
+  name: String
+  description: String
+  descriptionZhTw: String
+  isFeatured: Boolean
+  sequence: Int
+  imageMedia: MediaType
+}
+
+"""GraphQL type for CDN-aware media URLs."""
+type MediaType {
+  attachmentId: ID
+  storageCode: String
+  url: String
+  path: String
+  mimetype: String
+  fileSize: Int
+}
+
+"""GraphQL type for labs.tag"""
+type TagType {
+  id: ID
+  name: String
+  nameZhTw: String
+  color: Int
+  description: String
+  descriptionZhTw: String
+}
+
+"""GraphQL type for labs.event"""
+type EventType {
+  id: ID
+  name: String
+  nameZhTw: String
+  code: String
+  displayName: String
+  description: String
+  descriptionZhTw: String
+  startDatetime: DateTime
+  endDatetime: DateTime
+  durationHours: String
+  location: LocationType
+  locationDetail: String
+  locationDetailZhTw: String
+  isPublic: Boolean
+  maxParticipants: Int
+  registrationRequired: Boolean
+  eventUrl: String
+  state: String
+  eventType: String
+  photos: [EventPhotoType]
+  image1920Media: MediaType
+  featuredPhotoMedia: MediaType
+  eventTypes: [EventTypeType]
+  tags: [TagType]
+  projects: [ProjectType]
+  works: [WorkType]
+  projectWorks: [WorkType]
+  allWorks: [WorkType]
+  lab: LabType
+  press: [PressType]
+  participants: [ContributorType]
+  participantCollectives: [CollectiveType]
+  inheritedParticipants: [ContributorType]
+  inheritedParticipantCollectives: [CollectiveType]
+  allParticipants: [ContributorType]
+  allParticipantCollectives: [CollectiveType]
+  projectCount: Int
+  workCount: Int
+  photoCount: Int
+  participantCount: Int
+}
+
+"""
+The `DateTime` scalar type represents a DateTime
+value as specified by
+[iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+"""
+scalar DateTime
+
+"""GraphQL type for labs.location"""
+type LocationType {
+  id: ID
+  name: String
+  nameZhTw: String
+  description: String
+  descriptionZhTw: String
+  address: String
+  addressZhTw: String
+  capacity: Int
+  active: Boolean
+  eventCount: Int
+}
+
+"""GraphQL type for labs.event.photo"""
+type EventPhotoType {
+  id: ID
+  name: String
+  description: String
+  descriptionZhTw: String
+  isFeatured: Boolean
+  sequence: Int
+  imageMedia: MediaType
+}
+
+"""GraphQL type for labs.event.type"""
+type EventTypeType {
+  id: ID
+  name: String
+  nameZhTw: String
+  description: String
+  descriptionZhTw: String
+}
+
+"""GraphQL type for works.work"""
+type WorkType {
+  id: ID
+  title: String
+  titleZhTw: String
+  code: String
+  state: String
+  authorshipType: String
+  note: String
+  noteZhTw: String
+  proposal: String
+  proposalZhTw: String
+  description: String
+  descriptionZhTw: String
+  dimension: String
+  dimensionZhTw: String
+  material: String
+  materialZhTw: String
+  additionalInfo: String
+  additionalInfoZhTw: String
+  locationText: String
+  locationTextZhTw: String
+  year: String
+  workType: WorkTypeMetadata
+  workTypes: [WorkTypeMetadata]
+  contributors: [ContributorType]
+  collectives: [CollectiveType]
+  photos: [WorkPhotoType]
+  files: [WorkFileType]
+  tags: [TagType]
+  image1920Media: MediaType
+  featuredPhotoMedia: MediaType
+}
+
+"""GraphQL type for works.work.type"""
+type WorkTypeMetadata {
+  id: ID
+  name: String
+  nameZhTw: String
+  description: String
+  descriptionZhTw: String
+}
+
+"""GraphQL type for contributor.contributor"""
+type ContributorType {
+  id: ID
+  name: String
+  nameZhTw: String
+  code: String
+  state: String
+  displayName: String
+  email: String
+  phone: String
+  mobile: String
+  website: String
+  country: CountryType
+  introduction: String
+  introductionZhTw: String
+  biography: String
+  biographyZhTw: String
+  resume: String
+  resumeZhTw: String
+  bio: String
+  bioZhTw: String
+  externalLinkUrl: String
+  facebookUrl: String
+  instagramUrl: String
+  twitterUrl: String
+  linkedinUrl: String
+  youtubeUrl: String
+  githubUrl: String
+  image1920Media: MediaType
+  roles: [ContributorRoleType]
+  tags: [TagType]
+  works: [WorkType]
+  collectives: [CollectiveType]
+}
+
+"""GraphQL type for res.country"""
+type CountryType {
+  id: ID
+  name: String
+  code: String
+}
+
+"""GraphQL type for contributor.role"""
+type ContributorRoleType {
+  id: ID
+  name: String
+  nameZhTw: String
+  description: String
+  descriptionZhTw: String
+}
+
+"""GraphQL type for contributor.collective"""
+type CollectiveType {
+  id: ID
+  name: String
+  nameZhTw: String
+  code: String
+  state: String
+  displayName: String
+  description: String
+  descriptionZhTw: String
+  email: String
+  phone: String
+  website: String
+  foundedDate: String
+  dissolvedDate: String
+  externalLinkUrl: String
+  facebookUrl: String
+  instagramUrl: String
+  twitterUrl: String
+  linkedinUrl: String
+  youtubeUrl: String
+  githubUrl: String
+  memberCount: Int
+  workCount: Int
+  image1920Media: MediaType
+  members: [ContributorType]
+  tags: [TagType]
+  works: [WorkType]
+}
+
+"""GraphQL type for works.work.photo"""
+type WorkPhotoType {
+  id: ID
+  name: String
+  description: String
+  descriptionZhTw: String
+  isFeatured: Boolean
+  sequence: Int
+  imageMedia: MediaType
+}
+
+"""GraphQL type for works.work.file"""
+type WorkFileType {
+  id: ID
+  name: String
+  description: String
+  sequence: Int
+  fileMedia: MediaType
+}
+
+"""GraphQL type for labs.project.press"""
+type PressType {
+  id: ID
+  title: String
+  titleZhTw: String
+  url: String
+  pressType: String
+  publishedDate: String
+  content: String
+  contentZhTw: String
+  isFeatured: Boolean
+  state: String
+  publisher: MediaOutletType
+}
+
+"""GraphQL type for labs.media.outlet (press publisher)"""
+type MediaOutletType {
+  id: ID
+  name: String
+  nameZhTw: String
+}
+
+"""Connection type for contributors with pagination"""
+type ContributorConnection {
+  items: [ContributorType]
+  pageInfo: PageInfo
+}
+
+"""Pagination information"""
+type PageInfo {
+  hasNextPage: Boolean
+  hasPreviousPage: Boolean
+  totalCount: Int
+}
+
+"""Connection type for collectives with pagination"""
+type CollectiveConnection {
+  items: [CollectiveType]
+  pageInfo: PageInfo
+}
+
+"""Connection type for works with pagination"""
+type WorkConnection {
+  items: [WorkType]
+  pageInfo: PageInfo
+}
