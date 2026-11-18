@@ -12,7 +12,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "C-LAB CREATORS",
+  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  title: { default: "C-LAB CREATORS", template: "%s | C-LAB CREATORS" },
   description: "C-LAB CREATORS",
 };
 

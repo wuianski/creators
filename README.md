@@ -24,6 +24,7 @@ npm run dev                  # http://localhost:3000
 | `GRAPHQL_API_KEY` | build + runtime | Sent as `X-API-Key`; server-only |
 | `MEDIA_HOSTNAME` | build | Allowed host for `next/image` remote images |
 | `SITE_URL` | build + runtime | Public site URL for canonical links |
+| `REVALIDATE_SECRET` | runtime | Secret for `POST /api/revalidate` |
 
 Pages are prerendered during `next build`, so the API must be reachable and the env file present on the machine that runs the build.
 
@@ -33,6 +34,14 @@ Pages are prerendered during `next build`, so the API must be reachable and the 
 - Queries: `lib/graphql/queries/*.js`, written as `/* GraphQL */` template strings and wrapped in `"use cache"` functions with `cacheLife`.
 - Client: `lib/graphql/client.js` (`server-only`).
 - `npm run codegen` validates every query against the schema and writes types to `lib/graphql/__generated__/types.d.ts`; use them through JSDoc.
+- Normalizers in `lib/normalize.js` handle Odoo quirks (see `docs/data-mapping.md`).
+- Cached data refreshes hourly. To refresh now: `curl -X POST -H "x-revalidate-secret: $REVALIDATE_SECRET" <site>/api/revalidate` (optional JSON body `{"tags":["project-47"]}`).
+
+## Routes
+
+- `/` redirects to the newest year that has projects (currently `/2024`).
+- `/[year]`: projects, artists, observers and recent events of that year.
+- `/[year]/projects/[id]`: project detail.
 
 ## Deploying to a server (DigitalOcean droplet / AWS EC2)
 
