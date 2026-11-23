@@ -18,11 +18,11 @@ Other labs (`FUTURE VISION LAB`, `C-LAB Taiwan Sound Lab`) are not part of this 
 
 | Design | Source | Status |
 | --- | --- | --- |
-| 團隊 CREATORS (team name, zh + en) | `project.participants[]` `nameZhTw` / `displayName` | Partial: project 44 has no participants (four names only in English `participationDisplay`, no Chinese); 吳梓安 and 林亭君 (project 41) have no English names (design: Tzuan WU, Xia LIN) |
+| 團隊 CREATORS (team name, zh + en) | `project.participants[]` plus `project.participantCollectives[]`, `nameZhTw` / `displayName` | Partial: project 44's team is collective 62 (`莊恩齊、邱傑義、陳政維、劉吉榮` / `CHUANG En-Chi, CHIU Chieh-Yi, CHEN Cheng-Wei, LIOU Ji-Rong`), OK. 吳梓安 and 林亭君 (project 41) have no English names (design: Tzuan WU, Xia LIN) |
 | 計畫 PROJECTS (title, zh + en) | `project.titleZhTw` / `title`, ordered by `sequence` | OK. The backend has 8 projects; the design shows 7 (project 43 臨時精神會所 / 陳哲偉 is missing from the design) |
-| 年度觀察團 REVIEWING OBSERVER (name zh + en) | contributors with role `觀察員` (`roleId: 7`) | Partial: only 葉杏柔 and 鄧九雲 match; 王聖閎, 王振愷, 李佳霖 are missing; 楊智翔 has the role but is not in the design; observers are not linked to a year |
+| 年度觀察團 REVIEWING OBSERVER (name zh + en) | contributors with role `觀察員` (`roleId: 7`) | Partial: 李佳霖, 鄧九雲, 王振愷, 葉杏柔 match; 王聖閎 is missing; 楊智翔 has the role but is not in the design; observers are not linked to a year (tag 22 `Reviewing Observer Collectives / 年度觀察團` is not assigned to any contributor or collective) |
 | 召集人 CONVENER / 觀察員 OBSERVER label | — | Missing |
-| 年度活動 EVENTS | `events(labId)` with no linked project (2024: event 270 `2024 CREATORS開放工作室`) | OK. The design title "Stick Together! All the CREATORS! —— 2024 CREATORS開放工作室" exists only inside the event description |
+| 年度活動 EVENTS | `events(labId)` whose `eventTypes[]` contains `Annual Event / 年度活動` (event type 15, key `annual_event`) | Partial: the type exists but no event uses it yet, so the list is empty. Event 270 `2024 CREATORS開放工作室` (the one in the design) is typed `Exhibition`. The design title "Stick Together! All the CREATORS! —— 2024 CREATORS開放工作室" exists only inside the event description |
 | 近期活動 ticker | `events(labId)` sorted by `startDatetime` | OK (all 2024 events are in the past) |
 
 ## Project page `/[year]/projects/[id]`
@@ -30,7 +30,7 @@ Other labs (`FUTURE VISION LAB`, `C-LAB Taiwan Sound Lab`) are not part of this 
 | Design | Source | Status |
 | --- | --- | --- |
 | 計畫名稱 PROJECT TITLE | `titleZhTw` / `title` | OK |
-| 團隊 CREATORS (sidebar) | `participants[]` | Partial (see home) |
+| 團隊 CREATORS (sidebar) | `participants[]` plus `participantCollectives[]` | Partial (see home) |
 | 進駐類型 RESIDENCY TYPE | `tags[]` (`創作／研發進駐` / `Creation/Research Residency`) | OK |
 | 進駐期間 RESIDENCY PERIOD | `startDate`, `endDate` | OK |
 | Hashtags (bottom bar, `#天文 #ASTRONOMY …`) | `press[]` item titled `Hashtag`: `<li>` items in `contentZhTw` / `content`, paired by position | Partial: identified by title |
@@ -38,8 +38,8 @@ Other labs (`FUTURE VISION LAB`, `C-LAB Taiwan Sound Lab`) are not part of this 
 | 計畫說明 PROJECT DESCRIPTION | `descriptionZhTw` / `description` (HTML) | OK |
 | 團隊簡介 video | `press[]` item with a YouTube `url` | Partial: identified by URL |
 | Video poster image | YouTube thumbnail | Partial: not in the backend |
-| 團隊簡介 name + round photo | participant `nameZhTw` / `displayName`, `image1920Media` | Partial: 吳梓安 and 林亭君 only have the Odoo placeholder image (`/web/image/...`) |
-| 團隊簡介 text | participant `introductionZhTw` / `introduction` (plain text or HTML) | OK (林亭君's English text is only in `biography`) |
+| 團隊簡介 name + round photo | participant or collective `nameZhTw` / `displayName`, `image1920Media` | Partial: 吳梓安 and 林亭君 only have the Odoo placeholder image (`/web/image/...`) |
+| 團隊簡介 text | participant `introductionZhTw` / `introduction` (plain text or HTML); collective `descriptionZhTw` / `description` | OK (林亭君's English text is only in `biography`; project 44 uses the 2ENTER 貳進 collective text) |
 | 執行成果摘要 PROJECT SUMMARY | `press[]` item titled `Summary of Project Outcomes`, `contentZhTw` / `content` | Partial: identified by title; English is empty for project 47 |
 | 公眾活動 photo carousel | `photos[]` (6 event photos for project 47; the backfilled cover copy is skipped) | OK |
 | 公眾活動 list: type, name, date range, time | `events[]`: `eventTypes[]`, `nameZhTw`, `startDatetime` / `endDatetime` (UTC, shown in Asia/Taipei) | OK |
@@ -74,10 +74,10 @@ Media host: `https://unzip.clab.org.tw/cdn/...` (`MEDIA_HOSTNAME=unzip.clab.org.
 ## Questions for the backend team
 
 1. 2018–2021 labs return no projects even though `projectCount` is 15–17. Will 2022, 2023 and future years be added?
-2. Observers: link them to a lab, with a convener flag, and to the project they review (and to their report article). Add 王聖閎, 王振愷, 李佳霖.
+2. Observers: link them to a lab (e.g. assign tag 22 `年度觀察團` plus the year), with a convener flag, and to the project they review (and to their report article). Add 王聖閎. Should 楊智翔 be listed?
 3. Advisors (陪伴顧問): add them (name, zh/en bio) and link them to projects.
 4. Event lecturers (講師): link speakers to events instead of naming them in the description.
-5. Project 44: add the four artists as participants (with Chinese names). Add English names for 吳梓安 (Tzuan WU) and 林亭君 (Xia LIN), and real photos.
+5. Add English names for 吳梓安 (Tzuan WU) and 林亭君 (Xia LIN), and real photos. Assign the `Annual Event` type to the 2024 annual events (at least event 270, 開放工作室).
 6. Project 43 (臨時精神會所) is in the backend but not in the design. Which is correct?
 7. Can the summary, hashtags, video and observer report become dedicated fields instead of press items matched by title or URL?
 8. About page and publications: should these come from the backend, or stay as static content in the site?

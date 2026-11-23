@@ -86,14 +86,18 @@ export default async function YearPage({ params }) {
 
           <section id="events" className="flex flex-col gap-3">
             <Label zh="年度活動" en="EVENTS" />
-            <ul className="divide-y divide-black border-y border-black">
-              {events.map((e) => (
-                <li key={e.id} className="py-2">
-                  <Bilingual value={e.name} />
-                  <p className="text-xs tabular-nums text-zinc-500">{e.schedule?.date}</p>
-                </li>
-              ))}
-            </ul>
+            {events.length ? (
+              <ul className="divide-y divide-black border-y border-black">
+                {events.map((e) => (
+                  <li key={e.id} className="py-2">
+                    <Bilingual value={e.name} />
+                    <p className="text-xs tabular-nums text-zinc-500">{e.schedule?.date}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-zinc-500">No annual events for {year} in the backend yet.</p>
+            )}
           </section>
         </div>
       </div>
