@@ -1,56 +1,85 @@
 # Data mapping: design to GraphQL API
 
-Findings from querying the live API (Nov 2026). Schema: `graphql/schema.graphql`.
+Findings from querying the live API (Nov 2026), checked against the Figma screenshots in `../figma_screenshot/` (home, home with menu open, project page sections, about, publications). Schema: `graphql/schema.graphql`.
 
-## Years
+Status: **OK** = available, **Partial** = available with workarounds, **Missing** = not in the backend.
 
-- A year is a `Lab` whose `name` matches `^(\d{4}) CREATORS$`. Other labs (`FUTURE VISION LAB`, `C-LAB Taiwan Sound Lab`) are not part of this site.
-- Labs in the backend: 2024 (`id 20`), 2021 (`23`), 2020 (`24`), 2019 (`25`), 2018 (`26`). There are no 2022 or 2023 labs.
-- Only 2024 returns projects. 2018–2021 report `projectCount` 15–17 but `projects(labId)` and `lab.projects` both return `[]`.
+## Years and menu
 
-## Field map
+| Design | Source | Status |
+| --- | --- | --- |
+| Header year (`2024 CREATORS`) | `Lab` whose `name` matches `^(\d{4}) CREATORS$` | OK |
+| Menu year list (2027–2021) | CREATORS labs | Partial: backend has 2024, 2021, 2020, 2019, 2018. No 2022, 2023, 2025–2027 labs. 2018–2021 return no projects although `projectCount` is 15–17 |
+| Menu sections 計劃與團隊 / 年度觀察團 / 活動 / 出版 | site routes | OK (static) |
 
-| Design element | Source |
-| --- | --- |
-| Header year | `lab.name` (parse the year) |
-| Project title | `project.titleZhTw` + `project.title` |
-| Project cover | `project.image1920Media.url` (fallback `featuredPhotoMedia.url`) |
-| Selected team / artist list | `project.participants[]` (`nameZhTw` + `displayName`) |
-| Residency type (進駐類型) | `project.tags[]`, e.g. `Creation/Research Residency` / `創作／研發進駐` |
-| Residency period (進駐期間) | `project.startDate`, `project.endDate` |
-| Project description (計畫說明) | `project.descriptionZhTw` + `project.description` (HTML) |
-| Summary of outcomes (執行成果摘要) | `project.press[]` item titled `Summary of Project Outcomes`, field `contentZhTw` / `content` (HTML) |
-| Hashtags in the bottom bar | `project.press[]` item titled `Hashtag`, `<li>` items in `contentZhTw` and `content` |
-| Video (申請者介紹) | `project.press[]` item whose `url` is a YouTube link |
-| Articles / press links | other `project.press[]` items with a real `url` and `publisher` |
-| Photo gallery | `project.photos[]` sorted by `sequence`, `imageMedia.url` |
-| Public events (公眾活動) | `project.events[]`: `nameZhTw`, `startDatetime`, `endDatetime`, `location.name`, `eventTypes[]`, `eventUrl`, `featuredPhotoMedia.url` |
-| Upcoming-events ticker (近期活動) | `events(labId)` sorted by `startDatetime` (2024 has 31, all in the past) |
-| Reviewing observers (年度觀察團) | contributors with role `觀察員` (`roleId: 7`) — incomplete, see gaps |
-| Advisors (陪伴顧問) | no data |
+Other labs (`FUTURE VISION LAB`, `C-LAB Taiwan Sound Lab`) are not part of this site.
 
-Media host: all media URLs are `https://unzip.clab.org.tw/cdn/...` (`MEDIA_HOSTNAME=unzip.clab.org.tw`).
+## Home `/[year]`
 
-## Data quirks the normalizers must handle
+| Design | Source | Status |
+| --- | --- | --- |
+| 團隊 CREATORS (team name, zh + en) | `project.participants[]` `nameZhTw` / `displayName` | Partial: project 44 has no participants (four names only in English `participationDisplay`, no Chinese); 吳梓安 and 林亭君 (project 41) have no English names (design: Tzuan WU, Xia LIN) |
+| 計畫 PROJECTS (title, zh + en) | `project.titleZhTw` / `title`, ordered by `sequence` | OK. The backend has 8 projects; the design shows 7 (project 43 臨時精神會所 / 陳哲偉 is missing from the design) |
+| 年度觀察團 REVIEWING OBSERVER (name zh + en) | contributors with role `觀察員` (`roleId: 7`) | Partial: only 葉杏柔 and 鄧九雲 match; 王聖閎, 王振愷, 李佳霖 are missing; 楊智翔 has the role but is not in the design; observers are not linked to a year |
+| 召集人 CONVENER / 觀察員 OBSERVER label | — | Missing |
+| 年度活動 EVENTS | `events(labId)` with no linked project (2024: event 270 `2024 CREATORS開放工作室`) | OK. The design title "Stick Together! All the CREATORS! —— 2024 CREATORS開放工作室" exists only inside the event description |
+| 近期活動 ticker | `events(labId)` sorted by `startDatetime` | OK (all 2024 events are in the past) |
 
-- Empty text fields come back as the string `"false"` (Odoo default), not `null`. Seen in `description`, `startDate`, `endDate`, `nameZhTw`, `press.url`, `press.content`, photo `descriptionZhTw`.
-- Rich text is Odoo HTML (`<p data-oe-version="1.2">`, `&nbsp;`). Sanitize before rendering.
-- `startDatetime` / `endDatetime` have no time zone and are UTC (e.g. `2024-11-10T06:00:00` is 14:00 in Taipei). Convert to `Asia/Taipei`.
-- `location.name` is already Chinese while `location.nameZhTw` is `"false"`.
-- `roles[].nameZhTw` is always `null`; some role names are Chinese (`觀察員`, `藝術團體`).
-- Some participants have Chinese text in both `name` and `nameZhTw` (e.g. `吳梓安`), so bilingual output must avoid printing the same text twice.
+## Project page `/[year]/projects/[id]`
+
+| Design | Source | Status |
+| --- | --- | --- |
+| 計畫名稱 PROJECT TITLE | `titleZhTw` / `title` | OK |
+| 團隊 CREATORS (sidebar) | `participants[]` | Partial (see home) |
+| 進駐類型 RESIDENCY TYPE | `tags[]` (`創作／研發進駐` / `Creation/Research Residency`) | OK |
+| 進駐期間 RESIDENCY PERIOD | `startDate`, `endDate` | OK |
+| Hashtags (bottom bar, `#天文 #ASTRONOMY …`) | `press[]` item titled `Hashtag`: `<li>` items in `contentZhTw` / `content`, paired by position | Partial: identified by title |
+| 計畫說明 image | `image1920Media` (project key visual) | OK |
+| 計畫說明 PROJECT DESCRIPTION | `descriptionZhTw` / `description` (HTML) | OK |
+| 團隊簡介 video | `press[]` item with a YouTube `url` | Partial: identified by URL |
+| Video poster image | YouTube thumbnail | Partial: not in the backend |
+| 團隊簡介 name + round photo | participant `nameZhTw` / `displayName`, `image1920Media` | Partial: 吳梓安 and 林亭君 only have the Odoo placeholder image (`/web/image/...`) |
+| 團隊簡介 text | participant `introductionZhTw` / `introduction` (plain text or HTML) | OK (林亭君's English text is only in `biography`) |
+| 執行成果摘要 PROJECT SUMMARY | `press[]` item titled `Summary of Project Outcomes`, `contentZhTw` / `content` | Partial: identified by title; English is empty for project 47 |
+| 公眾活動 photo carousel | `photos[]` (6 event photos for project 47; the backfilled cover copy is skipped) | OK |
+| 公眾活動 list: type, name, date range, time | `events[]`: `eventTypes[]`, `nameZhTw`, `startDatetime` / `endDatetime` (UTC, shown in Asia/Taipei) | OK |
+| 公眾活動 地點 location | `location.name` (Chinese, `nameZhTw` is empty) | OK |
+| 公眾活動 講師 lecturer | — | Missing: `event.participants` is empty; names only appear in the event description |
+| 公眾活動 expanded text | `event.descriptionZhTw` / `description` (HTML) | OK |
+| Talk sub-sessions (e.g. `14:00~15:20｜…`) | — | Missing: only inside the description |
+| 陪伴顧問 ACCOMPANYING CONSULTANTS (name + zh/en bio) | — | Missing (e.g. 王為豪 WANG Wei-Hao is not in the backend) |
+| 年度觀察員 REVIEWING OBSERVER (name) | — | Missing: no link from observer to project |
+| 年度觀察員 report link | `press[]` item linking to `mag.clab.org.tw` | Partial: the article exists, but its author (the observer) is not linked |
+
+## About and publications
+
+| Design | Source | Status |
+| --- | --- | --- |
+| About text (zh + en), photos, Facebook / Instagram / C-LAB links | — | Missing: no CMS type; kept as static content in `content/about.js` (photos not available) |
+| 出版 publish: book title (zh + en), description, cover image | — | Missing: no publication type; kept as static content in `content/publications.js` (covers not available; English descriptions not in the design) |
+
+Media host: `https://unzip.clab.org.tw/cdn/...` (`MEDIA_HOSTNAME=unzip.clab.org.tw`). Video thumbnails come from `i.ytimg.com`.
+
+## Data quirks the normalizers handle
+
+- Empty text fields come back as the string `"false"` (Odoo default), not `null`. `lib/graphql/client.js` converts them.
+- Rich text is Odoo HTML (`<p data-oe-version="1.2">`, `&nbsp;`); bios are often plain text with line breaks. Both are sanitized or converted to paragraphs.
+- `startDatetime` / `endDatetime` are naive UTC (e.g. `2024-08-06T07:00:00` is 15:00 in Taipei, matching the design).
+- Chinese text sometimes sits in the English field (`location.name`, `name` of 吳梓安); `bilingual()` moves it to the Chinese slot.
+- Odoo placeholder images (`/web/image/...`, 6 KB camera icon) are treated as missing.
 - The first photo is often a backfilled copy of the cover (`description: "Backfilled from image_1920 ..."`).
-- Press items double as content blocks and are identified only by title (`Hashtag`, `Summary of Project Outcomes`), which is fragile.
-- Some 2024 event end dates are two years after the start (e.g. `2024.12.16 – 2026.12.16`), likely data-entry errors.
+- Press items double as content blocks and are matched by title (`Hashtag`, `Summary of Project Outcomes`) or URL (YouTube, `mag.clab.org.tw`). All 8 projects in 2024 follow this pattern, but a renamed item silently disappears from the site.
+- Some 2024 event end dates are two years after the start (`2024.12.01 – 2026.12.01`, also 11-05, 12-06, 12-16).
 
 ## Questions for the backend team
 
-1. 2018–2021 labs return no projects even though `projectCount` is 15–17. Are they in another state, or is a filter hiding them? Will 2022 and 2023 labs be added?
-2. Reviewing observers: the design lists five for 2024 (王聖閎 convener, 王振愷, 李佳霖, 葉杏柔, 鄧九雲). Only 葉杏柔, 鄧九雲 and 楊智翔 have the `觀察員` role, and nothing links observers to a year. Can observers be linked to a lab, with a convener flag?
-3. Advisors (陪伴顧問): where will this data live?
-4. Project `44` (虛擬尋根計畫) has `participantCollectiveCount: 1` but `participantCollectives` and `allParticipantsCollective` are empty; its four artists appear only in `participationDisplay`.
-5. Can the summary, hashtags and video become dedicated fields instead of press items matched by title?
-6. Can `"false"` be returned as `null` for empty fields?
-7. Can role names get `nameZhTw` values?
-8. Please confirm that event datetimes are stored in UTC.
-9. Several 2024 workshop events end in 2026 (events on 2024-12-01, 12-06 and 12-16). Please check the end dates.
+1. 2018–2021 labs return no projects even though `projectCount` is 15–17. Will 2022, 2023 and future years be added?
+2. Observers: link them to a lab, with a convener flag, and to the project they review (and to their report article). Add 王聖閎, 王振愷, 李佳霖.
+3. Advisors (陪伴顧問): add them (name, zh/en bio) and link them to projects.
+4. Event lecturers (講師): link speakers to events instead of naming them in the description.
+5. Project 44: add the four artists as participants (with Chinese names). Add English names for 吳梓安 (Tzuan WU) and 林亭君 (Xia LIN), and real photos.
+6. Project 43 (臨時精神會所) is in the backend but not in the design. Which is correct?
+7. Can the summary, hashtags, video and observer report become dedicated fields instead of press items matched by title or URL?
+8. About page and publications: should these come from the backend, or stay as static content in the site?
+9. Can `"false"` be returned as `null` for empty fields, and role names get `nameZhTw`?
+10. Please check the event end dates that fall in 2026.

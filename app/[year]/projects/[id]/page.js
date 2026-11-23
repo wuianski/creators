@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import Bilingual from "@/components/Bilingual";
 import EventList from "@/components/EventList";
@@ -44,11 +43,26 @@ export async function generateMetadata({ params }) {
   };
 }
 
-function Section({ id, label, children }) {
+const SECTIONS = [
+  { id: "summary", zh: "執行成果摘要", en: "PROJECT SUMMARY" },
+  { id: "programs", zh: "公眾活動", en: "PUBLIC PROGRAMS" },
+  { id: "consultants", zh: "陪伴顧問", en: "ACCOMPANYING CONSULTANTS" },
+  { id: "observer", zh: "年度觀察員", en: "REVIEWING OBSERVER" },
+];
+
+function Label({ zh, en, as: Tag = "p" }) {
   return (
-    <section id={id} aria-labelledby={`${id}-label`} className="flex scroll-mt-6 flex-col gap-4 border-t border-black pt-4">
-      <h2 id={`${id}-label`} className="text-sm font-semibold">
-        {label}
+    <Tag className="text-xs">
+      {zh} <span lang="en">{en}</span>
+    </Tag>
+  );
+}
+
+function Section({ id, zh, en, children }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-label`} className="flex scroll-mt-6 flex-col gap-4 border-t border-black pt-3">
+      <h2 id={`${id}-label`} className="text-xs font-semibold">
+        {zh} <span lang="en">{en}</span>
       </h2>
       {children}
     </section>
@@ -58,9 +72,9 @@ function Section({ id, label, children }) {
 function BilingualHtml({ value }) {
   if (!value.zh && !value.en) return <p className="text-zinc-500">Not provided.</p>;
   return (
-    <div className={`grid gap-8 ${value.zh && value.en ? "lg:grid-cols-2" : ""}`}>
+    <div className="flex flex-col gap-4">
       <RichText html={value.zh} lang="zh-Hant" />
-      <RichText html={value.en} lang="en" className="text-zinc-700" />
+      <RichText html={value.en} lang="en" />
     </div>
   );
 }
@@ -70,125 +84,125 @@ export default async function ProjectPage({ params }) {
   const project = await getProjectForYear(year, id);
   if (!project) notFound();
 
-  const sections = [
-    ["summary", "執行成果摘要 Summary of Outcomes"],
-    ["description", "計畫說明 Project Description"],
-    ["photos", "照片 Photos"],
-    ["events", "公眾活動 Public Events"],
-    ["press", "相關報導 Press"],
-  ];
-
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10">
       <SiteHeader currentYear={year} />
 
-      <div className="grid gap-10 lg:grid-cols-[18rem_1fr]">
-        <aside className="flex flex-col gap-6 text-sm lg:sticky lg:top-6 lg:self-start">
+      <div className="grid gap-10 lg:grid-cols-[16rem_1fr]">
+        <aside className="flex flex-col gap-4 text-sm lg:sticky lg:top-6 lg:self-start">
           <div className="flex flex-col gap-1 border-t border-black pt-2">
-            <p className="text-xs text-zinc-500">計畫名稱</p>
-            <Bilingual value={project.title} as="h1" className="text-lg font-semibold leading-snug" />
+            <Label zh="計畫名稱" en="PROJECT TITLE" />
+            <Bilingual value={project.title} as="h1" className="text-base font-semibold leading-snug" />
           </div>
-
           <div className="flex flex-col gap-1 border-t border-black pt-2">
-            <p className="text-xs text-zinc-500">獲選團隊</p>
-            {project.team.length ? (
-              project.team.map((m) => <Bilingual key={m.id} value={m.name} className="text-base" />)
-            ) : (
-              <p>{project.participationDisplay}</p>
-            )}
+            <Label zh="團隊" en="CREATORS" />
+            <Bilingual value={project.team} className="text-base font-semibold" />
           </div>
-
           <nav aria-label="Sections" className="flex flex-col border-t border-black">
-            {sections.map(([anchor, label]) => (
-              <a key={anchor} href={`#${anchor}`} className="border-b border-zinc-300 py-2 hover:underline">
-                {label}
+            {SECTIONS.map((s) => (
+              <a key={s.id} href={`#${s.id}`} className="border-b border-black py-2 text-xs hover:underline">
+                {s.zh} <span lang="en">{s.en}</span>
               </a>
             ))}
           </nav>
-
           <div className="flex flex-col gap-1 border-t border-black pt-2">
-            <p className="text-xs text-zinc-500">進駐類型</p>
+            <Label zh="進駐類型" en="RESIDENCY TYPE" />
             {project.residencyTypes.map((t) => (
-              <p key={t.en ?? t.zh}>{[t.zh, t.en].filter(Boolean).join(" ")}</p>
+              <p key={t.en ?? t.zh} className="font-semibold">
+                {[t.zh, t.en].filter(Boolean).join(" ")}
+              </p>
             ))}
           </div>
-
           <div className="flex flex-col gap-1 border-t border-black pt-2">
-            <p className="text-xs text-zinc-500">進駐期間</p>
-            <p className="tabular-nums">
+            <Label zh="進駐期間" en="RESIDENCY PERIOD" />
+            <p className="font-semibold tabular-nums">
               {project.period.start} ~ {project.period.end}
             </p>
           </div>
-
-          {project.hashtags.zh.length || project.hashtags.en.length ? (
-            <ul className="flex flex-wrap gap-x-3 gap-y-1 border-t border-black pt-2">
-              {[...project.hashtags.zh, ...project.hashtags.en].map((tag) => (
-                <li key={tag}>{tag.startsWith("#") ? tag : `#${tag}`}</li>
+          {project.hashtags.length ? (
+            <ul aria-label="Hashtags" className="flex flex-wrap gap-x-3 border-t border-black pt-2 text-xs uppercase">
+              {project.hashtags.map((tag) => (
+                <li key={tag}>{tag}</li>
               ))}
             </ul>
           ) : null}
-
-          <Link href={`/${year}`} className="text-zinc-600 hover:underline">
-            ← {year} CREATORS
-          </Link>
         </aside>
 
         <div className="flex min-w-0 flex-col gap-12">
-          {project.video ? (
-            <div className="aspect-video w-full bg-black">
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${project.video.youtubeId}`}
-                title={project.video.title.zh ?? project.video.title.en ?? "Video"}
-                loading="lazy"
-                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                className="h-full w-full"
-              />
-            </div>
-          ) : project.coverUrl ? (
-            <div className="relative aspect-video w-full bg-zinc-100">
-              <Image src={project.coverUrl} alt="" fill sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover" priority />
-            </div>
-          ) : null}
+          <section id="description" aria-labelledby="description-label" className="flex flex-col gap-4">
+            {project.coverUrl ? (
+              <div className="relative aspect-[16/7] w-full bg-zinc-100">
+                <Image src={project.coverUrl} alt="" fill sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover" priority />
+              </div>
+            ) : null}
+            <h2 id="description-label" className="border-t border-black pt-3 text-xs font-semibold">
+              計畫說明 <span lang="en">PROJECT DESCRIPTION</span>
+            </h2>
+            <Bilingual value={project.title} as="p" className="text-2xl font-semibold leading-snug" />
+            <BilingualHtml value={project.description} />
+          </section>
 
-          <Section id="summary" label="執行成果摘要 Summary of Outcomes">
+          <Section id="creators" zh="團隊簡介" en="ABOUT THE CREATORS">
+            {project.video ? (
+              <div className="aspect-video w-full bg-black">
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${project.video.youtubeId}`}
+                  title={project.video.title.zh ?? project.video.title.en ?? "Video"}
+                  loading="lazy"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  className="h-full w-full"
+                />
+              </div>
+            ) : null}
+            {project.members.length ? (
+              project.members.map((m) => (
+                <div key={m.id} className="flex flex-col gap-4">
+                  <div className="flex items-end justify-between gap-4">
+                    <Bilingual value={m.name} className="text-2xl" />
+                    {m.imageUrl ? (
+                      <Image src={m.imageUrl} alt="" width={64} height={64} className="size-16 rounded-full object-cover" />
+                    ) : null}
+                  </div>
+                  <BilingualHtml value={m.bio} />
+                </div>
+              ))
+            ) : (
+              <Bilingual value={project.team} className="text-2xl" />
+            )}
+          </Section>
+
+          <Section {...SECTIONS[0]}>
             <BilingualHtml value={project.summary} />
           </Section>
 
-          <Section id="description" label="計畫說明 Project Description">
-            <BilingualHtml value={project.description} />
-          </Section>
-
-          <Section id="photos" label="照片 Photos">
-            <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
-              {project.photos.map((photo) => (
-                <li key={photo.id} className="relative aspect-[4/3] bg-zinc-100">
-                  <Image src={photo.url} alt={photo.alt} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
-                </li>
-              ))}
-            </ul>
-          </Section>
-
-          <Section id="events" label="公眾活動 Public Events">
-            <EventList events={project.events} />
-          </Section>
-
-          <Section id="press" label="相關報導 Press">
-            {project.press.length ? (
-              <ul className="flex flex-col gap-3">
-                {project.press.map((item) => (
-                  <li key={item.id}>
-                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
-                      <Bilingual value={item.title} enClassName="text-zinc-600" />
-                    </a>
-                    <p className="text-xs text-zinc-500">
-                      {[item.publisher?.zh ?? item.publisher?.en, item.publishedDate].filter(Boolean).join(" · ")}
-                    </p>
+          <Section {...SECTIONS[1]}>
+            {project.eventPhotos.length ? (
+              <ul className="flex snap-x gap-2 overflow-x-auto">
+                {project.eventPhotos.map((photo) => (
+                  <li key={photo.id} className="relative aspect-[16/9] w-full shrink-0 snap-start bg-zinc-100">
+                    <Image src={photo.url} alt={photo.alt} fill sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover" />
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="text-zinc-500">No press links.</p>
-            )}
+            ) : null}
+            <EventList events={project.events} showDescription />
+          </Section>
+
+          <Section {...SECTIONS[2]}>
+            {project.advisors.length ? null : <p className="text-zinc-500">Not in the backend yet.</p>}
+          </Section>
+
+          <Section {...SECTIONS[3]}>
+            {project.observer.person ? null : <p className="text-zinc-500">Observer name not in the backend yet.</p>}
+            <ul className="flex flex-col gap-2">
+              {project.observer.reports.map((r) => (
+                <li key={r.id}>
+                  <a href={r.url} target="_blank" rel="noopener noreferrer" className="underline">
+                    {r.title.zh ?? r.title.en}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </Section>
         </div>
       </div>

@@ -5,9 +5,10 @@ const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    remotePatterns: mediaHostname
-      ? [{ protocol: "https", hostname: mediaHostname }]
-      : [],
+    remotePatterns: [
+      ...(mediaHostname ? [{ protocol: "https", hostname: mediaHostname }] : []),
+      { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
+    ],
   },
   // Nginx buffers proxied responses by default, which breaks streaming.
   async headers() {
