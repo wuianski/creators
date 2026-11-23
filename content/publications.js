@@ -1,4 +1,5 @@
-// Static: the backend has no publication type (see docs/data-mapping.md).
+// Static until the API exposes LAB037's press items and their attachments (see docs/data-mapping.md).
+// coverUrl: the press item's JPG attachment; pdfUrl: its PDF attachment (downloaded when the cover is clicked).
 export const publications = [
   {
     id: "creators-2018-2020",
@@ -8,6 +9,7 @@ export const publications = [
       en: null,
     },
     coverUrl: null,
+    pdfUrl: null,
   },
   {
     id: "creators-2021-2023",
@@ -17,5 +19,6 @@ export const publications = [
       en: null,
     },
     coverUrl: null,
+    pdfUrl: null,
   },
 ];

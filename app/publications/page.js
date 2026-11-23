@@ -6,6 +6,22 @@ import { getDefaultYear } from "@/lib/graphql/queries/labs";
 
 export const metadata = { title: "出版 Publish", alternates: { canonical: "/publications" } };
 
+function Cover({ book }) {
+  const image = book.coverUrl ? (
+    <Image src={book.coverUrl} alt="" width={192} height={256} className="h-auto w-48" />
+  ) : (
+    <div className="aspect-[3/4] w-48 bg-zinc-100" aria-hidden />
+  );
+  if (!book.pdfUrl) return image;
+
+  const title = book.title.zh || book.title.en;
+  return (
+    <a href={book.pdfUrl} download aria-label={`下載 PDF Download: ${title}`} className="block w-48 hover:opacity-80">
+      {image}
+    </a>
+  );
+}
+
 export default async function PublicationsPage() {
   const year = await getDefaultYear();
 
@@ -22,11 +38,7 @@ export default async function PublicationsPage() {
             <p lang="zh-Hant" className="text-sm leading-7">
               {book.description.zh}
             </p>
-            {book.coverUrl ? (
-              <Image src={book.coverUrl} alt="" width={192} height={256} className="h-auto w-48" />
-            ) : (
-              <div className="aspect-[3/4] w-48 bg-zinc-100" aria-hidden />
-            )}
+            <Cover book={book} />
           </li>
         ))}
       </ul>

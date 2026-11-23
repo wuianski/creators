@@ -547,6 +547,18 @@ export type WorkTypeMetadata = {
   nameZhTw?: Maybe<Scalars['String']['output']>;
 };
 
+export type AboutLabsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type AboutLabsQuery = { labs: Array<{ id: string | null, code: string | null } | null> | null };
+
+export type AboutProjectsQueryVariables = Exact<{
+  labId: string | number;
+}>;
+
+
+export type AboutProjectsQuery = { projects: Array<{ id: string | null, title: string | null, titleZhTw: string | null, description: string | null, descriptionZhTw: string | null, sequence: number | null, photos: Array<{ id: string | null, description: string | null, descriptionZhTw: string | null, sequence: number | null, imageMedia: { url: string | null } | null } | null> | null } | null> | null };
+
 export type ObserversQueryVariables = Exact<{
   roleId: string | number;
 }>;
