@@ -46,20 +46,21 @@
   --home-width: 134px;
   --aside-width: 35%;
 
-  /* YEAR 96 / CREATORS 168; CREATORS sits 8px above the header top edge. */
+  /*
+   * YEAR / CREATORS both sit at top -8px. Header height ends at YEAR's bottom edge
+   * (CREATORS is clipped by overflow:hidden on the header).
+   */
   --text-year: 6.6667vw;
   --text-creators: 11.6667vw;
-  --header-creators-offset: -8px;
-  --header-height: calc(var(--text-creators) + var(--header-creators-offset));
-  --header-line: calc(var(--text-year) * 0.55);
+  --header-offset: -8px;
+  --header-height: calc(var(--text-year) + var(--header-offset));
 }
 
 @media (min-width: 1440px) {
   :root {
     --text-year: 96px;
     --text-creators: 168px;
-    --header-height: 160px;
-    --header-line: 53px;
+    --header-height: 88px; /* 96 - 8 */
   }
 }
 
@@ -70,11 +71,13 @@
 }
 
 .site-header-year {
+  top: var(--header-offset);
+  left: var(--header-offset);
   font-size: var(--text-year);
 }
 
 .site-header-creators {
-  top: var(--header-creators-offset);
+  top: var(--header-offset);
   font-size: var(--text-creators);
 }
 
@@ -96,13 +99,6 @@
   .site-bottom-bar__slot,
   .site-bottom-bar__home {
     display: none;
-  }
-}
-
-/* Home page (desktop): each column scrolls on its own between the header and the bar. */
-@media (min-width: 1024px) {
-  .home-columns {
-    height: calc(100dvh - var(--header-height) - var(--bar-height));
   }
 }
 
