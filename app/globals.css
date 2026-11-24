@@ -55,14 +55,15 @@
   --text-creators: 11.6667vw;
   --header-year-offset: -8px;
   --header-creators-offset: -22px;
-  --header-height: calc(var(--text-year) + var(--header-year-offset));
+  /* YEAR bottom minus an extra 8px on the white bar. */
+  --header-height: calc(var(--text-year) + var(--header-year-offset) - 8px);
 }
 
 @media (min-width: 1440px) {
   :root {
     --text-year: 96px;
     --text-creators: 168px;
-    --header-height: 88px; /* 96 - 8 */
+    --header-height: 80px; /* 96 - 8 - 8 */
   }
 }
 
@@ -84,6 +85,11 @@
   font-size: var(--text-creators);
 }
 
+/* No side frame on the page chrome. */
+.border-x {
+  border-inline-width: 0;
+}
+
 .site-bottom-bar {
   display: grid;
   grid-template-columns:
@@ -93,8 +99,33 @@
     var(--home-width);
 }
 
+/* Opaque cells so the ticker never shows through about / home. */
 .site-bottom-bar__about,
 .site-bottom-bar__home {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  border: 1px solid var(--color-ink);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  isolation: isolate;
+}
+
+.site-bottom-bar__about:hover,
+.site-bottom-bar__home:hover {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.site-bottom-bar__about[aria-current="page"],
+.site-bottom-bar__home[aria-current="page"] {
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.site-bottom-bar__slot {
+  min-width: 0;
+  overflow: hidden;
   background-color: var(--color-paper);
 }
 

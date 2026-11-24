@@ -25,8 +25,8 @@ export default async function SiteShell({
       <div
         className={
           fill
-            ? "mx-auto flex h-dvh w-full max-w-[1440px] flex-col overflow-hidden border-x border-ink pt-(--header-height) pb-(--bar-height)"
-            : `mx-auto flex min-h-dvh w-full max-w-[1440px] flex-col border-x border-ink pb-(--bar-height) ${
+            ? "mx-auto flex h-dvh w-full max-w-[1440px] flex-col overflow-hidden pt-(--header-height) pb-(--bar-height)"
+            : `mx-auto flex min-h-dvh w-full max-w-[1440px] flex-col pb-(--bar-height) ${
                 header ? "pt-(--header-height)" : "pt-10"
               }`
         }

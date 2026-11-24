@@ -6,7 +6,7 @@ import Link from "next/link";
  */
 export default function SiteHeader({ year }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-30 mx-auto h-(--header-height) w-full max-w-[1440px] overflow-visible border-x border-b border-ink bg-paper">
+    <header className="fixed inset-x-0 top-0 z-30 mx-auto h-(--header-height) w-full max-w-[1440px] overflow-visible border-b border-ink bg-paper">
       <Link
         href={`/${year}`}
         aria-label={`${year} CREATORS`}
