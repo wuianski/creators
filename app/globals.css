@@ -45,15 +45,17 @@
   --about-width: 130px;
   --home-width: 134px;
   --aside-width: 35%;
+  --main-offset: 60px;
 
   /*
-   * YEAR / CREATORS both sit at top -8px. Header height ends at YEAR's bottom edge
-   * (CREATORS is clipped by overflow:hidden on the header).
+   * Header white bar ends at YEAR's bottom edge. CREATORS sits at top -22px and
+   * overflows the bar (overflow: visible), so main gets a 60px top margin.
    */
   --text-year: 6.6667vw;
   --text-creators: 11.6667vw;
-  --header-offset: -8px;
-  --header-height: calc(var(--text-year) + var(--header-offset));
+  --header-year-offset: -8px;
+  --header-creators-offset: -22px;
+  --header-height: calc(var(--text-year) + var(--header-year-offset));
 }
 
 @media (min-width: 1440px) {
@@ -71,13 +73,14 @@
 }
 
 .site-header-year {
-  top: var(--header-offset);
-  left: var(--header-offset);
+  top: var(--header-year-offset);
+  left: var(--header-year-offset);
   font-size: var(--text-year);
 }
 
 .site-header-creators {
-  top: var(--header-offset);
+  top: var(--header-creators-offset);
+  right: 0;
   font-size: var(--text-creators);
 }
 
@@ -90,6 +93,11 @@
     var(--home-width);
 }
 
+.site-bottom-bar__about,
+.site-bottom-bar__home {
+  background-color: var(--color-paper);
+}
+
 @media (max-width: 47.999rem) {
   .site-bottom-bar {
     display: block;
@@ -100,6 +108,18 @@
   .site-bottom-bar__home {
     display: none;
   }
+}
+
+/* Hide scrollbars; keep scrolling (Firefox, legacy Edge, WebKit). */
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 @keyframes ticker {

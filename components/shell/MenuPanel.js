@@ -33,8 +33,8 @@ export default function MenuPanel({ year, years, sections, upcoming }) {
   return (
     <div ref={rootRef} className="relative h-full min-w-0 flex-1 md:flex-none">
       <div
-        className={`absolute inset-x-0 bottom-0 flex max-h-[calc(100dvh-1rem)] flex-col border-t border-l border-ink ${
-          open ? "bg-ink text-paper" : "bg-paper text-ink"
+        className={`absolute inset-x-0 bottom-0 flex max-h-[calc(100dvh-1rem)] flex-col border-t border-ink ${
+          open ? "border-l border-ink bg-ink text-paper" : "border-l-0 bg-paper text-ink"
         }`}
       >
         <button

@@ -38,10 +38,10 @@ export default async function YearPage({ params }) {
   return (
     <SiteShell year={year} fill active="home" slot={<Ticker year={year} events={upcoming} />}>
       <h1 className="sr-only">{lab.name}</h1>
-      <main className="grid min-h-0 flex-1 overflow-y-auto overscroll-contain lg:grid-cols-[minmax(0,1fr)_var(--aside-width)] lg:overflow-hidden">
+      <main className="mt-(--main-offset) grid min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none lg:grid-cols-[minmax(0,1fr)_var(--aside-width)] lg:overflow-hidden">
         <section
           id="projects"
-          className="min-h-0 px-5 pb-10 md:px-[46px] lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-ink"
+          className="min-h-0 px-5 pb-10 scrollbar-none md:px-[46px] lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-ink"
         >
           <div className="flex justify-between bg-paper pt-6 pb-[13px] lg:sticky lg:top-0 lg:z-10">
             <SectionLabel zh="團隊" en="CREATORS" as="h2" />
@@ -66,7 +66,7 @@ export default async function YearPage({ params }) {
           )}
         </section>
 
-        <aside className="flex min-h-0 flex-col gap-[50px] px-5 pt-6 pb-10 md:px-[45px] lg:overflow-y-auto lg:overscroll-contain">
+        <aside className="flex min-h-0 flex-col gap-[50px] px-5 pt-6 pb-10 scrollbar-none md:px-[45px] lg:overflow-y-auto lg:overscroll-contain">
           <section id="observers">
             <SectionLabel zh="年度觀察團" en="REVIEWING OBSERVER" as="h2" className="pb-[13px]" />
             <ul className="divide-y divide-ink border-t border-ink">

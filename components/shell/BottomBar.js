@@ -33,7 +33,7 @@ export default function BottomBar({ year, years, upcoming, slot, active }) {
       <Link
         href="/about"
         aria-current={aboutActive ? "page" : undefined}
-        className={`site-bottom-bar__about border-r border-ink ${chromeClass(aboutActive)}`}
+        className={`site-bottom-bar__about border-r border-ink bg-paper ${chromeClass(aboutActive)}`}
       >
         about
       </Link>
@@ -44,7 +44,7 @@ export default function BottomBar({ year, years, upcoming, slot, active }) {
       <Link
         href={`/${year}`}
         aria-current={homeActive ? "page" : undefined}
-        className={`site-bottom-bar__home border-l border-ink ${chromeClass(homeActive)}`}
+        className={`site-bottom-bar__home border-l border-ink bg-paper ${chromeClass(homeActive)}`}
       >
         home
       </Link>
