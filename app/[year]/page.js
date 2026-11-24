@@ -23,8 +23,6 @@ export async function generateMetadata({ params }) {
   return lab ? { title: lab.name, alternates: { canonical: `/${year}` } } : {};
 }
 
-const anchorOffset = "scroll-mt-[calc(var(--header-height)+24px)]";
-
 export default async function YearPage({ params }) {
   const { year } = await params;
   const lab = await getYear(year);
@@ -40,9 +38,12 @@ export default async function YearPage({ params }) {
   return (
     <SiteShell year={year} active="home" slot={<Ticker year={year} events={upcoming} />}>
       <h1 className="sr-only">{lab.name}</h1>
-      <main className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_var(--aside-width)]">
-        <section id="projects" className={`${anchorOffset} px-5 pb-16 md:px-[46px] lg:border-r lg:border-ink`}>
-          <div className="flex justify-between pb-[13px]">
+      <main className="home-columns grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_var(--aside-width)]">
+        <section
+          id="projects"
+          className="min-h-0 px-5 pb-10 md:px-[46px] lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-ink"
+        >
+          <div className="flex justify-between pt-6 pb-[13px] lg:sticky lg:top-0 lg:z-10 lg:bg-paper">
             <SectionLabel zh="團隊" en="CREATORS" as="h2" />
             <SectionLabel zh="計畫" en="PROJECTS" />
           </div>
@@ -65,8 +66,8 @@ export default async function YearPage({ params }) {
           )}
         </section>
 
-        <aside className="flex flex-col gap-[50px] px-5 pb-16 md:px-[45px]">
-          <section id="observers" className={anchorOffset}>
+        <aside className="flex min-h-0 flex-col gap-[50px] px-5 pt-6 pb-10 md:px-[45px] lg:overflow-y-auto lg:overscroll-contain">
+          <section id="observers">
             <SectionLabel zh="年度觀察團" en="REVIEWING OBSERVER" as="h2" className="pb-[13px]" />
             <ul className="divide-y divide-ink border-t border-ink">
               {observers.map((o) => (
@@ -84,7 +85,7 @@ export default async function YearPage({ params }) {
             </ul>
           </section>
 
-          <section id="events" className={anchorOffset}>
+          <section id="events">
             <SectionLabel zh="年度活動" en="EVENTS" as="h2" className="pb-[13px]" />
             <div className="border-t border-ink pt-[11px] text-body">
               {events.length ? (

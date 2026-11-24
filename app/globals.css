@@ -1,32 +1,15 @@
 @import "tailwindcss";
 
 /*
- * Design tokens from the 1440px Figma frame. vw values keep the header and bar
- * proportional; rem/px values stay fixed. Drop Termina files into public/fonts/
- * (see README there) to replace the Unbounded stand-in.
+ * Design tokens from the 1440px Figma frame. Header / bar use Krona One (next/font).
+ * vw values keep the YEAR CREATORS title proportional below 1440px.
  */
-@font-face {
-  font-family: Termina;
-  src: url("/fonts/Termina-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Termina;
-  src: url("/fonts/Termina-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 @theme {
   --color-ink: #000;
   --color-paper: #fff;
   --color-muted: #8a8a8a;
 
-  --font-display: "Termina", var(--font-display-face), ui-sans-serif, sans-serif;
+  --font-display: var(--font-display-face), "Krona One", ui-sans-serif, sans-serif;
   --font-sans:
     var(--font-sans-face), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", ui-sans-serif, system-ui,
     sans-serif;
@@ -41,11 +24,11 @@
   /* Role tags: 觀察員 OBSERVER */
   --text-tag: 10px;
   --text-tag--line-height: 1.2;
-  /* Bottom bar: about, menu, home, menu years — Termina Medium 23 / -10% */
+  /* Bottom bar: about, menu, home, menu years — Krona One 23 / -10% */
   --text-bar: 23px;
   --text-bar--line-height: 1;
   --text-bar--letter-spacing: -0.1em;
-  --text-bar--font-weight: 500;
+  --text-bar--font-weight: 400;
   /* Bottom bar ticker and menu section links */
   --text-ticker: 28px;
   --text-ticker--line-height: 1;
@@ -63,28 +46,20 @@
   --home-width: 134px;
   --aside-width: 35%;
 
-  /* YEAR CREATORS header box (Figma @ 1440: left 51, top -52, 1037×202). */
-  --header-left: 3.5417vw;
-  --header-top: -3.6111vw;
-  --header-width: 72.0139vw;
-  --header-box-height: 14.0278vw;
-  --header-height: calc(var(--header-top) + var(--header-box-height));
-  --header-line: 5.35vw;
-  /* Termina: YEAR 96 Medium / CREATORS 168 Bold */
+  /* YEAR 96 / CREATORS 168; CREATORS sits 8px above the header top edge. */
   --text-year: 6.6667vw;
   --text-creators: 11.6667vw;
+  --header-creators-offset: -8px;
+  --header-height: calc(var(--text-creators) + var(--header-creators-offset));
+  --header-line: calc(var(--text-year) * 0.55);
 }
 
 @media (min-width: 1440px) {
   :root {
-    --header-left: 51px;
-    --header-top: -52px;
-    --header-width: 1037px;
-    --header-box-height: 202px;
-    --header-height: 150px;
-    --header-line: 77px;
     --text-year: 96px;
     --text-creators: 168px;
+    --header-height: 160px;
+    --header-line: 53px;
   }
 }
 
@@ -94,19 +69,12 @@
   }
 }
 
-/* YEAR CREATORS title (Figma @ 1440). Kept as plain CSS so vw sizes are reliable. */
-.site-header-title {
-  left: var(--header-left);
-  top: var(--header-top);
-  width: var(--header-width);
-  height: var(--header-box-height);
-}
-
 .site-header-year {
   font-size: var(--text-year);
 }
 
 .site-header-creators {
+  top: var(--header-creators-offset);
   font-size: var(--text-creators);
 }
 
@@ -128,6 +96,13 @@
   .site-bottom-bar__slot,
   .site-bottom-bar__home {
     display: none;
+  }
+}
+
+/* Home page (desktop): each column scrolls on its own between the header and the bar. */
+@media (min-width: 1024px) {
+  .home-columns {
+    height: calc(100dvh - var(--header-height) - var(--bar-height));
   }
 }
 

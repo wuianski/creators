@@ -1,11 +1,11 @@
-import { Inter, Unbounded } from "next/font/google";
+import { Inter, Krona_One } from "next/font/google";
 import "./globals.css";
 
-// Unbounded stands in for Termina until Termina-Medium/Bold.woff2 are in public/fonts/.
-const display = Unbounded({
+// Krona One for the YEAR CREATORS header and the bottom bar chrome.
+const display = Krona_One({
   variable: "--font-display-face",
   subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: "400",
 });
 
 const sans = Inter({

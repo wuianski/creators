@@ -1,8 +1,3 @@
-# Display font (Termina)
+# Display font
 
-Drop the licensed Termina files here so the site uses them instead of the Unbounded stand-in:
-
-- `Termina-Medium.woff2` (weight 500) — YEAR, about, menu, home
-- `Termina-Bold.woff2` (weight 700) — CREATORS
-
-Then restart the dev server. `@font-face` rules in `app/globals.css` pick these up automatically.
+The YEAR CREATORS header and the bottom bar use **Krona One** via `next/font/google` (`app/layout.js`). No files are needed in this folder.

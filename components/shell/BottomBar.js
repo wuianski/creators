@@ -1,12 +1,20 @@
 import Link from "next/link";
 import MenuPanel from "@/components/shell/MenuPanel";
 
+const chromeBase = "flex h-full items-center justify-center font-display text-bar tracking-[-0.1em]";
+
+function chromeClass(active) {
+  return active
+    ? `${chromeBase} bg-ink text-paper`
+    : `${chromeBase} bg-paper text-ink hover:bg-ink hover:text-paper`;
+}
+
 /**
  * Fixed bottom bar: about | page slot (ticker, hashtags, …) | menu | home.
- * The menu cell's left edge lines up with the home page's right column (--aside-width).
+ * White / black by default; hover and the current page invert to black / white.
  * On mobile only the menu cell is shown; about and upcoming events live inside the menu.
  */
-export default function BottomBar({ year, years, upcoming, slot, active, menuTone }) {
+export default function BottomBar({ year, years, upcoming, slot, active }) {
   const sections = [
     { href: `/${year}#projects`, label: "計劃與團隊" },
     { href: `/${year}#observers`, label: "年度觀察團" },
@@ -25,22 +33,18 @@ export default function BottomBar({ year, years, upcoming, slot, active, menuTon
       <Link
         href="/about"
         aria-current={aboutActive ? "page" : undefined}
-        className={`site-bottom-bar__about flex h-full items-center justify-center border-r border-ink font-display text-bar font-medium tracking-[-0.1em] ${
-          aboutActive ? "bg-ink text-paper" : "hover:bg-ink hover:text-paper"
-        }`}
+        className={`site-bottom-bar__about border-r border-ink ${chromeClass(aboutActive)}`}
       >
         about
       </Link>
-      <div className="site-bottom-bar__slot flex min-w-0 items-center overflow-hidden border-r border-ink">
+      <div className="site-bottom-bar__slot flex min-w-0 items-center overflow-hidden border-r border-ink bg-paper">
         {slot}
       </div>
-      <MenuPanel year={year} years={years} sections={sections} upcoming={upcoming} tone={menuTone} />
+      <MenuPanel year={year} years={years} sections={sections} upcoming={upcoming} />
       <Link
         href={`/${year}`}
         aria-current={homeActive ? "page" : undefined}
-        className={`site-bottom-bar__home flex h-full items-center justify-center border-l border-ink font-display text-bar font-medium tracking-[-0.1em] ${
-          homeActive ? "bg-ink text-paper" : "hover:bg-ink hover:text-paper"
-        }`}
+        className={`site-bottom-bar__home border-l border-ink ${chromeClass(homeActive)}`}
       >
         home
       </Link>

@@ -5,10 +5,10 @@ import { useEffect, useId, useRef, useState } from "react";
 import Triangle from "@/components/shell/Triangle";
 
 /**
- * The bottom bar's menu cell. When open it grows upward: years, then sections.
- * On mobile the bar shows only this cell, so "about" and the upcoming events move in here.
+ * The bottom bar's menu cell. Closed: white / black like about and home.
+ * Open: grows upward (black panel). On mobile, about and upcoming events live here.
  */
-export default function MenuPanel({ year, years, sections, upcoming, tone = "dark" }) {
+export default function MenuPanel({ year, years, sections, upcoming }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const panelId = useId();
@@ -30,13 +30,11 @@ export default function MenuPanel({ year, years, sections, upcoming, tone = "dar
     };
   }, [open]);
 
-  const closedColors = tone === "dark" ? "bg-ink text-paper" : "bg-paper text-ink border-l border-ink";
-
   return (
     <div ref={rootRef} className="relative h-full min-w-0 flex-1 md:flex-none">
       <div
-        className={`absolute inset-x-0 bottom-0 flex max-h-[calc(100dvh-1rem)] flex-col ${
-          open ? "bg-ink text-paper" : closedColors
+        className={`absolute inset-x-0 bottom-0 flex max-h-[calc(100dvh-1rem)] flex-col border-l border-ink ${
+          open ? "bg-ink text-paper" : "bg-paper text-ink"
         }`}
       >
         <button
@@ -44,7 +42,9 @@ export default function MenuPanel({ year, years, sections, upcoming, tone = "dar
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
-          className="flex h-(--bar-height) w-full shrink-0 items-center justify-between px-5 font-display text-bar font-medium tracking-[-0.1em] md:px-[31px]"
+          className={`flex h-(--bar-height) w-full shrink-0 items-center justify-between px-5 font-display text-bar tracking-[-0.1em] md:px-[31px] ${
+            open ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink hover:text-paper"
+          }`}
         >
           menu
           <Triangle direction={open ? "down" : "up"} />
@@ -55,7 +55,7 @@ export default function MenuPanel({ year, years, sections, upcoming, tone = "dar
           hidden={!open}
           className="flex min-h-0 flex-col gap-10 overflow-y-auto px-5 pb-10 md:min-h-[494px] md:justify-between md:gap-12 md:px-[31px] md:pb-[40px]"
         >
-          <ul className="grid grid-cols-4 gap-x-[0.3em] gap-y-[0.45em] font-display text-bar font-medium tracking-[-0.1em]">
+          <ul className="grid grid-cols-4 gap-x-[0.3em] gap-y-[0.45em] font-display text-bar tracking-[-0.1em]">
             {years.map((y) => (
               <li key={y.year}>
                 {y.hasProjects ? (
@@ -106,7 +106,7 @@ export default function MenuPanel({ year, years, sections, upcoming, tone = "dar
               <Link
                 href="/about"
                 onClick={close}
-                className="font-display text-bar font-medium tracking-[-0.1em] hover:opacity-60"
+                className="font-display text-bar tracking-[-0.1em] hover:opacity-60"
               >
                 about
               </Link>

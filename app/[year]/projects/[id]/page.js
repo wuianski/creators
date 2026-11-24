@@ -93,7 +93,7 @@ export default async function ProjectPage({ params }) {
   ) : null;
 
   return (
-    <SiteShell year={year} slot={hashtags} menuTone="light">
+    <SiteShell year={year} slot={hashtags}>
       <main className="grid flex-1 gap-10 px-5 pb-16 md:px-[46px] lg:grid-cols-[16rem_1fr]">
         <aside className="flex flex-col gap-4 text-sm lg:sticky lg:top-[calc(var(--header-height)+24px)] lg:self-start">
           <div className="flex flex-col gap-1 border-t border-black pt-2">
