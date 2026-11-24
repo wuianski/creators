@@ -1,13 +1,15 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, Unbounded } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Unbounded stands in for Termina until Termina-Medium/Bold.woff2 are in public/fonts/.
+const display = Unbounded({
+  variable: "--font-display-face",
   subsets: ["latin"],
+  weight: ["500", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const sans = Inter({
+  variable: "--font-sans-face",
   subsets: ["latin"],
 });
 
@@ -19,11 +21,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="zh-Hant" className={`${display.variable} ${sans.variable} antialiased`}>
+      <body className="min-h-dvh bg-paper font-sans text-ink">{children}</body>
     </html>
   );
 }

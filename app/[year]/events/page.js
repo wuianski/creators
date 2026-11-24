@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import EventList from "@/components/EventList";
-import SiteHeader from "@/components/SiteHeader";
+import SiteShell from "@/components/shell/SiteShell";
 import { getLabEvents } from "@/lib/graphql/queries/events";
 import { getYear, getYears } from "@/lib/graphql/queries/labs";
 
@@ -26,14 +26,13 @@ export default async function EventsPage({ params }) {
   const events = await getLabEvents(lab.labId);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10">
-      <SiteHeader currentYear={year} />
-      <section className="flex flex-col gap-3">
-        <h1 className="text-xs font-semibold">
+    <SiteShell year={year}>
+      <main className="flex flex-1 flex-col gap-6 px-5 pb-16 md:px-[46px]">
+        <h1 className="text-label font-semibold">
           活動 <span lang="en">EVENTS</span>
         </h1>
         <EventList events={events} />
-      </section>
-    </main>
+      </main>
+    </SiteShell>
   );
 }

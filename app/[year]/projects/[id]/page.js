@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Bilingual from "@/components/Bilingual";
 import EventList from "@/components/EventList";
 import RichText from "@/components/RichText";
-import SiteHeader from "@/components/SiteHeader";
+import SiteShell from "@/components/shell/SiteShell";
 import { getYear, getYears } from "@/lib/graphql/queries/labs";
 import { getLabProjects, getProject } from "@/lib/graphql/queries/projects";
 
@@ -84,12 +84,18 @@ export default async function ProjectPage({ params }) {
   const project = await getProjectForYear(year, id);
   if (!project) notFound();
 
-  return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10">
-      <SiteHeader currentYear={year} />
+  const hashtags = project.hashtags.length ? (
+    <ul aria-label="Hashtags" className="flex flex-wrap gap-x-[0.8em] px-[18px] text-label uppercase">
+      {project.hashtags.map((tag) => (
+        <li key={tag}>{tag}</li>
+      ))}
+    </ul>
+  ) : null;
 
-      <div className="grid gap-10 lg:grid-cols-[16rem_1fr]">
-        <aside className="flex flex-col gap-4 text-sm lg:sticky lg:top-6 lg:self-start">
+  return (
+    <SiteShell year={year} slot={hashtags} menuTone="light">
+      <main className="grid flex-1 gap-10 px-5 pb-16 md:px-[46px] lg:grid-cols-[16rem_1fr]">
+        <aside className="flex flex-col gap-4 text-sm lg:sticky lg:top-[calc(var(--header-height)+24px)] lg:self-start">
           <div className="flex flex-col gap-1 border-t border-black pt-2">
             <Label zh="計畫名稱" en="PROJECT TITLE" />
             <Bilingual value={project.title} as="h1" className="text-base font-semibold leading-snug" />
@@ -120,7 +126,7 @@ export default async function ProjectPage({ params }) {
             </p>
           </div>
           {project.hashtags.length ? (
-            <ul aria-label="Hashtags" className="flex flex-wrap gap-x-3 border-t border-black pt-2 text-xs uppercase">
+            <ul aria-label="Hashtags" className="flex flex-wrap gap-x-3 border-t border-black pt-2 text-xs uppercase md:hidden">
               {project.hashtags.map((tag) => (
                 <li key={tag}>{tag}</li>
               ))}
@@ -205,7 +211,7 @@ export default async function ProjectPage({ params }) {
             </ul>
           </Section>
         </div>
-      </div>
-    </main>
+      </main>
+    </SiteShell>
   );
 }

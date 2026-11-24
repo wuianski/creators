@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Bilingual from "@/components/Bilingual";
-import SiteHeader from "@/components/SiteHeader";
+import SectionLabel from "@/components/SectionLabel";
+import SiteShell from "@/components/shell/SiteShell";
+import Ticker from "@/components/shell/Ticker";
 import { getObservers } from "@/lib/graphql/queries/contributors";
-import { getAnnualEvents } from "@/lib/graphql/queries/events";
+import { getAnnualEvents, getUpcomingEvents } from "@/lib/graphql/queries/events";
 import { getYear, getYears } from "@/lib/graphql/queries/labs";
 import { getLabProjects } from "@/lib/graphql/queries/projects";
 
@@ -21,42 +23,36 @@ export async function generateMetadata({ params }) {
   return lab ? { title: lab.name, alternates: { canonical: `/${year}` } } : {};
 }
 
-function Label({ zh, en }) {
-  return (
-    <h2 className="text-xs font-semibold">
-      {zh} <span lang="en">{en}</span>
-    </h2>
-  );
-}
+const anchorOffset = "scroll-mt-[calc(var(--header-height)+24px)]";
 
 export default async function YearPage({ params }) {
   const { year } = await params;
   const lab = await getYear(year);
   if (!lab) notFound();
 
-  const [projects, events, observers] = await Promise.all([
+  const [projects, events, observers, upcoming] = await Promise.all([
     getLabProjects(lab.labId),
     getAnnualEvents(lab.labId),
     getObservers(),
+    getUpcomingEvents(lab.labId),
   ]);
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10">
-      <SiteHeader currentYear={year} />
-
-      <div className="grid gap-12 lg:grid-cols-[2fr_1fr]">
-        <section id="projects" className="flex flex-col gap-3">
-          <div className="flex justify-between">
-            <Label zh="團隊" en="CREATORS" />
-            <Label zh="計畫" en="PROJECTS" />
+    <SiteShell year={year} active="home" slot={<Ticker year={year} events={upcoming} />}>
+      <h1 className="sr-only">{lab.name}</h1>
+      <main className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_var(--aside-width)]">
+        <section id="projects" className={`${anchorOffset} px-5 pb-16 md:px-[46px] lg:border-r lg:border-ink`}>
+          <div className="flex justify-between pb-[13px]">
+            <SectionLabel zh="團隊" en="CREATORS" as="h2" />
+            <SectionLabel zh="計畫" en="PROJECTS" />
           </div>
           {projects.length ? (
-            <ul className="divide-y divide-black border-y border-black">
+            <ul className="divide-y divide-ink border-t border-ink">
               {projects.map((p) => (
                 <li key={p.id}>
                   <Link
                     href={`/${year}/projects/${p.id}`}
-                    className="grid gap-4 py-3 hover:bg-zinc-50 sm:grid-cols-2"
+                    className="grid gap-x-8 gap-y-1 pt-[11px] pb-[18px] text-body hover:opacity-60 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]"
                   >
                     <Bilingual value={p.team} />
                     <Bilingual value={p.title} className="sm:text-right" />
@@ -65,18 +61,22 @@ export default async function YearPage({ params }) {
               ))}
             </ul>
           ) : (
-            <p className="text-zinc-500">No projects for {year} in the backend yet.</p>
+            <p className="border-t border-ink pt-3 text-body text-muted">No projects for {year} in the backend yet.</p>
           )}
         </section>
 
-        <div className="flex flex-col gap-10">
-          <section id="observers" className="flex scroll-mt-6 flex-col gap-3">
-            <Label zh="年度觀察團" en="REVIEWING OBSERVER" />
-            <ul className="divide-y divide-black border-y border-black">
+        <aside className="flex flex-col gap-[50px] px-5 pb-16 md:px-[45px]">
+          <section id="observers" className={anchorOffset}>
+            <SectionLabel zh="年度觀察團" en="REVIEWING OBSERVER" as="h2" className="pb-[13px]" />
+            <ul className="divide-y divide-ink border-t border-ink">
               {observers.map((o) => (
-                <li key={o.id} className="flex items-baseline justify-between gap-4 py-2">
-                  <span>{[o.name.zh, o.name.en].filter(Boolean).join(" ")}</span>
-                  <span className="text-[10px]">
+                <li key={o.id} className="flex items-center justify-between gap-4 py-[13px]">
+                  <span className="text-body">
+                    {o.name.zh}
+                    {o.name.zh && o.name.en ? " " : null}
+                    {o.name.en ? <span lang="en">{o.name.en}</span> : null}
+                  </span>
+                  <span className="shrink-0 text-tag">
                     {o.role.zh} <span lang="en">{o.role.en}</span>
                   </span>
                 </li>
@@ -84,23 +84,26 @@ export default async function YearPage({ params }) {
             </ul>
           </section>
 
-          <section id="events" className="flex flex-col gap-3">
-            <Label zh="年度活動" en="EVENTS" />
-            {events.length ? (
-              <ul className="divide-y divide-black border-y border-black">
-                {events.map((e) => (
-                  <li key={e.id} className="py-2">
-                    <Bilingual value={e.name} />
-                    <p className="text-xs tabular-nums text-zinc-500">{e.schedule?.date}</p>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-zinc-500">No annual events for {year} in the backend yet.</p>
-            )}
+          <section id="events" className={anchorOffset}>
+            <SectionLabel zh="年度活動" en="EVENTS" as="h2" className="pb-[13px]" />
+            <div className="border-t border-ink pt-[11px] text-body">
+              {events.length ? (
+                <ul className="flex flex-col gap-3">
+                  {events.map((e) => (
+                    <li key={e.id}>
+                      <Link href={`/${year}/events`} className="hover:opacity-60">
+                        <Bilingual value={e.name} />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-muted">No annual events for {year} in the backend yet.</p>
+              )}
+            </div>
           </section>
-        </div>
-      </div>
-    </main>
+        </aside>
+      </main>
+    </SiteShell>
   );
 }

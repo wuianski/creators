@@ -1,6 +1,6 @@
 import Image from "next/image";
 import RichText from "@/components/RichText";
-import SiteHeader from "@/components/SiteHeader";
+import SiteShell from "@/components/shell/SiteShell";
 import { aboutLinks } from "@/content/about";
 import { getAbout } from "@/lib/graphql/queries/about";
 import { getDefaultYear } from "@/lib/graphql/queries/labs";
@@ -17,7 +17,7 @@ function Links() {
               {link.label}
             </a>
           ) : (
-            <span className="text-zinc-400" title="URL not provided yet">
+            <span className="text-muted" title="URL not provided yet">
               {link.label}
             </span>
           )}
@@ -44,13 +44,18 @@ export default async function AboutPage() {
   const en = <RichText key="en" html={about?.description.en} lang="en" className="text-sm" />;
 
   // Design order (3 columns): zh, photo, photo / photo, en, photo / links, photo, photo / remaining photos.
-  const cells = [zh, ...photos.slice(0, 3), en, photos[3], <Links key="links" />, ...photos.slice(4)].filter(Boolean);
+  const cells = [zh, ...photos.slice(0, 3), en, photos[3], <Links key="links" />, ...photos.slice(4)].filter(
+    Boolean,
+  );
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-10">
-      <SiteHeader currentYear={year} />
-      {about ? null : <p className="text-zinc-500">About content (lab LAB037) is not in the backend yet.</p>}
-      <div className="grid gap-8 md:grid-cols-3">{cells}</div>
-    </main>
+    <SiteShell year={year} header={false} active="about">
+      <main className="flex flex-1 flex-col gap-10 px-5 pb-16 md:px-[46px]">
+        {about ? null : (
+          <p className="text-muted">About content (lab LAB037) is not in the backend yet.</p>
+        )}
+        <div className="grid gap-8 md:grid-cols-3">{cells}</div>
+      </main>
+    </SiteShell>
   );
 }
