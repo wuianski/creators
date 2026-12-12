@@ -13,11 +13,17 @@
     "codegen": "graphql-codegen --config codegen.mjs"
   },
   "dependencies": {
+    "animejs": "^4.5.0",
+    "keen-slider": "^6.8.6",
     "next": "16.4.6",
+    "next-video": "^2.8.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "react-photo-album": "^3.6.2",
     "sanitize-html": "^2.18.2",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "yet-another-react-lightbox": "^3.33.1",
+    "youtube-video-element": "^1.9.1"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "^7.4.6",

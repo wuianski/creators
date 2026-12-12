@@ -20,7 +20,7 @@ export default function BottomBar({ year, years, upcoming, slot, active }) {
   return (
     <nav
       aria-label="Site"
-      className="site-bottom-bar fixed inset-x-0 bottom-0 z-40 mx-auto h-(--bar-height) w-full max-w-[1440px] bg-paper"
+      className="site-bottom-bar fixed inset-x-0 bottom-0 z-(--z-bar) mx-auto h-(--bar-height) w-full bg-paper"
     >
       <Link
         href="/about"

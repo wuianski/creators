@@ -11,6 +11,7 @@ const display = Krona_One({
 const sans = Inter({
   variable: "--font-sans-face",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata = {

@@ -1,37 +1,90 @@
 import { notFound } from "next/navigation";
 import EventList from "@/components/EventList";
+import Pagination from "@/components/Pagination";
 import SiteShell from "@/components/shell/SiteShell";
 import { getLabEvents } from "@/lib/graphql/queries/events";
-import { getYear, getYears } from "@/lib/graphql/queries/labs";
+import { getYear } from "@/lib/graphql/queries/labs";
 
-// The page awaits params at the top level; every known year is prerendered by generateStaticParams.
+// Rendered per request: the page number comes from ?page=.
 export const instant = false;
 
-export async function generateStaticParams() {
-  const years = await getYears();
-  return years.filter((y) => y.hasProjects).map((y) => ({ year: y.year }));
+const PAGE_SIZE = 6;
+
+/** `?page=` as a positive integer; null when malformed. Missing means page 1. */
+function parsePage(value) {
+  if (value === undefined) return 1;
+  return typeof value === "string" && /^[1-9]\d*$/.test(value) ? Number(value) : null;
 }
 
-export async function generateMetadata({ params }) {
-  const { year } = await params;
-  const lab = await getYear(year);
-  return lab ? { title: `活動 Events · ${lab.name}`, alternates: { canonical: `/${year}/events` } } : {};
+/**
+ * Page to render for this request. `?event=` wins: it opens that event on whichever
+ * page holds it. Otherwise `?page=` applies. Returns null when the page number is unusable.
+ */
+function resolvePage(events, { page: pageParam, event: eventParam }) {
+  const pageCount = Math.max(1, Math.ceil(events.length / PAGE_SIZE));
+  const eventId = typeof eventParam === "string" ? eventParam : null;
+  const eventIndex = eventId ? events.findIndex((e) => e.id === eventId) : -1;
+  if (eventIndex >= 0) {
+    return { page: Math.floor(eventIndex / PAGE_SIZE) + 1, pageCount, openId: eventId };
+  }
+  const page = parsePage(pageParam);
+  return page && page <= pageCount ? { page, pageCount, openId: null } : null;
 }
 
-export default async function EventsPage({ params }) {
-  const { year } = await params;
+async function loadEvents(year) {
   const lab = await getYear(year);
-  if (!lab) notFound();
+  if (!lab) return null;
+  const events = (await getLabEvents(lab.labId)).toSorted((a, b) =>
+    (b.startDatetime ?? "").localeCompare(a.startDatetime ?? ""),
+  );
+  return { lab, events };
+}
 
-  const events = await getLabEvents(lab.labId);
+export async function generateMetadata({ params, searchParams }) {
+  const [{ year }, query] = await Promise.all([params, searchParams]);
+  const data = await loadEvents(year);
+  if (!data) return {};
+  const resolved = resolvePage(data.events, query);
+  const n = resolved?.page ?? 1;
+  return {
+    title: `活動 Events · ${data.lab.name}${n > 1 ? ` · ${n}` : ""}`,
+    alternates: { canonical: n > 1 ? `/${year}/events?page=${n}` : `/${year}/events` },
+  };
+}
+
+export default async function EventsPage({ params, searchParams }) {
+  const [{ year }, query] = await Promise.all([params, searchParams]);
+  const data = await loadEvents(year);
+  if (!data) notFound();
+
+  const resolved = resolvePage(data.events, query);
+  if (!resolved) notFound();
+  const { page, pageCount, openId } = resolved;
+
+  const shown = data.events.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const hrefFor = (n) => (n > 1 ? `/${year}/events?page=${n}` : `/${year}/events`);
 
   return (
-    <SiteShell year={year}>
-      <main className="flex flex-1 flex-col gap-6 px-5 pb-16 md:px-[46px]">
-        <h1 className="text-label font-semibold">
-          活動 <span lang="en">EVENTS</span>
-        </h1>
-        <EventList events={events} />
+    <SiteShell year={year} fill>
+      <main
+        key={`${page}:${openId ?? ""}`}
+        className="mt-(--main-offset) flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scrollbar-none px-5 pb-16 md:px-[46px]"
+      >
+        <div data-sticky-header className="sticky top-0 z-10 -mx-5 bg-paper px-5 md:-mx-[46px] md:px-[46px]">
+          <h1 className="pb-6 text-label font-semibold">
+            活動 <span lang="en">EVENTS</span>
+          </h1>
+          {shown.length ? <div className="border-b border-ink" /> : null}
+        </div>
+        <div>
+          <EventList
+            events={shown}
+            detailLink
+            initialOpenId={openId}
+            topBorder={false}
+          />
+          <Pagination page={page} pageCount={pageCount} hrefFor={hrefFor} />
+        </div>
       </main>
     </SiteShell>
   );

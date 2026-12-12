@@ -9,15 +9,17 @@
   --color-paper: #fff;
   --color-muted: #8a8a8a;
 
-  --font-display: var(--font-display-face), "Krona One", ui-sans-serif, sans-serif;
+  --font-display:
+    var(--font-display-face), "Krona One", ui-sans-serif, sans-serif;
   --font-sans:
-    var(--font-sans-face), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", ui-sans-serif, system-ui,
-    sans-serif;
+    var(--font-sans-face), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei",
+    ui-sans-serif, system-ui, sans-serif;
 
   /* Section labels: 團隊 CREATORS, 年度觀察團 REVIEWING OBSERVER */
   --text-label: 14px;
   --text-label--line-height: 1.3;
   --text-label--font-weight: 600;
+  --text-label--letter-spacing: var(--tracking-name);
   /* Names, titles, list rows */
   --text-body: 18px;
   --text-body--line-height: 1.4;
@@ -34,9 +36,22 @@
   --text-ticker--line-height: 1;
   --text-menu: 22px;
   --text-menu--line-height: 1.9;
+  --text-menu--letter-spacing: var(--tracking-name);
 
-  --tracking-year: -0.1em;
-  --tracking-creators: -0.14em;
+  --tracking-year: -0.21em;
+  --tracking-creators: -0.21em;
+  --tracking-creators-end: -0.21em;
+  --tracking-name: -0.05em;
+
+  /*
+   * Three viewport sizes only: mobile (default), pad (md, 48rem / 768px),
+   * desktop (lg, 64rem / 1024px). Plain @media rules below use the same values.
+   */
+  --breakpoint-sm: initial;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: initial;
+  --breakpoint-2xl: initial;
 }
 
 :root {
@@ -45,32 +60,51 @@
   --about-width: 130px;
   --home-width: 134px;
   --aside-width: 35%;
-  --main-offset: 60px;
+  --main-offset: 90px;
 
   /*
    * Header white bar ends at YEAR's bottom edge. CREATORS sits at top -22px and
    * overflows the bar (overflow: visible), so main gets a 60px top margin.
+   * Type scales with the viewport and stops at the 1440 frame (96 / 168).
    */
-  --text-year: 6.6667vw;
-  --text-creators: 11.6667vw;
-  --header-year-offset: -8px;
-  --header-creators-offset: -22px;
+  --text-year: min(6.6667vw, 96px);
+  --text-creators: min(11.6667vw, 168px);
+  --header-year-offset: -6px;
+  --header-creators-offset: -24px;
   /* YEAR bottom minus an extra 8px on the white bar. */
-  --header-height: calc(var(--text-year) + var(--header-year-offset) - 8px);
+  --header-height: min(
+    calc(var(--text-year) + var(--header-year-offset) - 8px),
+    80px
+  );
+
+  /* Stacking: header < project list < TOP button < bottom bar / menu. */
+  --z-header: 30;
+  --z-photo: 45;
+  --z-projects: 46;
+  --z-top: 48;
+  --z-bar: 50;
 }
 
-@media (min-width: 1440px) {
+/* Mobile */
+@media (max-width: 47.999rem) {
   :root {
-    --text-year: 96px;
-    --text-creators: 168px;
-    --header-height: 80px; /* 96 - 8 - 8 */
+    --main-offset: 47px;
   }
 }
 
+/* Pad and desktop */
 @media (min-width: 48rem) {
   :root {
     --bar-height: 113px;
   }
+}
+
+.site-header-split {
+  line-height: 1;
+  white-space: nowrap;
+  letter-spacing: -0.21em;
+  /* Clip the rise-in vertically without eating glyph ink. */
+  clip-path: inset(0 -0.2em);
 }
 
 .site-header-year {
@@ -85,9 +119,35 @@
   font-size: var(--text-creators);
 }
 
-/* No side frame on the page chrome. */
-.border-x {
-  border-inline-width: 0;
+/* Mobile and pad: glyph tops touch the viewport edge (Krona One ink starts ~0.09em below the line box). */
+@media (max-width: 63.999rem) {
+  :root {
+    /* Bar bottom on YEAR's ink bottom: ink spans 0.087em–0.877em of the line box. */
+    --header-height: calc(var(--text-year) * 0.79);
+  }
+
+  .site-header-year {
+    top: -0.087em;
+  }
+
+  .site-header-creators {
+    top: -0.192em;
+  }
+}
+
+/* splitText uses inline-block, so tracking is applied as char margins. */
+.site-header-split [data-word] {
+  letter-spacing: 0;
+}
+
+.site-header-split [data-char] {
+  overflow: visible;
+  letter-spacing: 0;
+  margin-inline-end: -0.21em;
+}
+
+.site-header-creators [data-char]:last-child {
+  margin-inline-end: var(--tracking-creators-end);
 }
 
 .site-bottom-bar {
@@ -129,6 +189,30 @@
   background-color: var(--color-paper);
 }
 
+/*
+ * Year list: 23px stays fixed. auto-fit drops 4 → 3 → 2 → 1.
+ * Do not use min(100%, …) here — that forces a single column.
+ * Minimum cell width is one "2027" so a 3-column row holds 3 years.
+ */
+.menu-years {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr));
+  column-gap: 0.6em;
+  row-gap: 0.5em;
+}
+
+.menu-years li {
+  min-width: 0;
+}
+
+.menu-years a,
+.menu-years span {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Mobile: only the menu cell; about and upcoming events live inside the menu. */
 @media (max-width: 47.999rem) {
   .site-bottom-bar {
     display: block;
@@ -151,6 +235,56 @@
   display: none;
   width: 0;
   height: 0;
+}
+
+/* Home hover photo: 1/3 viewport, cursor-centered, above the title bar. Desktop only. */
+.project-photo-follow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-photo);
+  width: calc(100vw / 3);
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.project-photo-follow.is-on {
+  opacity: 1;
+  will-change: transform;
+}
+
+.project-photo-follow .project-photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.project-photo-follow .project-photo.is-on {
+  opacity: 1;
+}
+
+@media (max-width: 63.999rem) {
+  .project-photo-follow {
+    display: none;
+  }
+}
+
+/* Desktop */
+@media (min-width: 64rem) {
+  .home-main:has(#projects li:is(:hover, :focus-within)) #projects {
+    color: #fff;
+    border-color: #fff;
+    mix-blend-mode: difference;
+  }
+
+  /* Tailwind v4 strips --color-* outside @theme, so ink borders are set directly. */
+  .home-main:has(#projects li:is(:hover, :focus-within))
+    #projects
+    :is(*, ::before, ::after) {
+    border-color: #fff;
+  }
 }
 
 @keyframes ticker {

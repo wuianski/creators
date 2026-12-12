@@ -4,6 +4,8 @@ import SiteShell from "@/components/shell/SiteShell";
 import { publications } from "@/content/publications";
 import { getDefaultYear } from "@/lib/graphql/queries/labs";
 
+export const instant = false;
+
 export const metadata = { title: "出版 Publish", alternates: { canonical: "/publications" } };
 
 function Cover({ book }) {

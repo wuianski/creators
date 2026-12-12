@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HeaderSplitWord from "@/components/shell/HeaderSplitWord";
 
 /**
  * Fixed white YEAR CREATORS header. Bottom border lines up with YEAR's bottom edge.
@@ -6,14 +7,16 @@ import Link from "next/link";
  */
 export default function SiteHeader({ year }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-30 mx-auto h-(--header-height) w-full max-w-[1440px] overflow-visible border-b border-ink bg-paper">
+    <header className="fixed inset-x-0 top-0 z-(--z-header) mx-auto h-(--header-height) w-full overflow-visible border-b border-ink bg-paper">
       <Link
         href={`/${year}`}
         aria-label={`${year} CREATORS`}
         className="relative block h-full w-full leading-none font-display"
       >
-        <span className="site-header-year absolute leading-none tracking-year">{year}</span>
-        <span className="site-header-creators absolute leading-none tracking-creators">CREATORS</span>
+        <HeaderSplitWord className="site-header-year absolute leading-none">{year}</HeaderSplitWord>
+        <HeaderSplitWord className="site-header-creators absolute leading-none">
+          CREATORS
+        </HeaderSplitWord>
       </Link>
     </header>
   );

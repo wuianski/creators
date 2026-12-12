@@ -4,6 +4,9 @@ const mediaHostname = process.env.MEDIA_HOSTNAME;
 const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  cacheLife: {
+    cmsDev: { stale: 0, revalidate: 1, expire: 2 },
+  },
   images: {
     remotePatterns: [
       ...(mediaHostname ? [{ protocol: "https", hostname: mediaHostname }] : []),

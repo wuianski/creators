@@ -2,7 +2,11 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import Bilingual from "@/components/Bilingual";
 import EventList from "@/components/EventList";
+import EventPhotoSlider from "@/components/EventPhotoSlider";
+import ProjectSectionLink, { ProjectHashScroll } from "@/components/ProjectSectionLink";
+import ProjectVideo from "@/components/ProjectVideo";
 import RichText from "@/components/RichText";
+import ScrollTopButton from "@/components/ScrollTopButton";
 import SiteShell from "@/components/shell/SiteShell";
 import { getYear, getYears } from "@/lib/graphql/queries/labs";
 import { getLabProjects, getProject } from "@/lib/graphql/queries/projects";
@@ -60,8 +64,8 @@ function Label({ zh, en, as: Tag = "p" }) {
 
 function Section({ id, zh, en, children }) {
   return (
-    <section id={id} aria-labelledby={`${id}-label`} className="flex scroll-mt-6 flex-col gap-4 border-t border-black pt-3">
-      <h2 id={`${id}-label`} className="text-xs font-semibold">
+    <section id={id} aria-labelledby={`${id}-label`} className="flex flex-col border-t border-black">
+      <h2 id={`${id}-label`} className="pt-3 pb-8 text-[15px] font-semibold">
         {zh} <span lang="en">{en}</span>
       </h2>
       {children}
@@ -72,7 +76,7 @@ function Section({ id, zh, en, children }) {
 function BilingualHtml({ value }) {
   if (!value.zh && !value.en) return <p className="text-zinc-500">Not provided.</p>;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 pb-8">
       <RichText html={value.zh} lang="zh-Hant" />
       <RichText html={value.en} lang="en" />
     </div>
@@ -84,6 +88,16 @@ export default async function ProjectPage({ params }) {
   const project = await getProjectForYear(year, id);
   if (!project) notFound();
 
+  const hasSummary = Boolean(project.summary.zh || project.summary.en);
+  const hasConsultants = project.advisors.length > 0;
+  const hasPrograms = project.events.length > 0;
+  const sections = SECTIONS.filter(
+    (s) =>
+      (s.id !== "observer" || project.observer.reports.length) &&
+      (s.id !== "summary" || hasSummary) &&
+      (s.id !== "consultants" || hasConsultants) &&
+      (s.id !== "programs" || hasPrograms),
+  );
   const hashtags = project.hashtags.length ? (
     <ul aria-label="Hashtags" className="flex flex-wrap gap-x-[0.8em] px-[18px] text-label uppercase">
       {project.hashtags.map((tag) => (
@@ -93,123 +107,156 @@ export default async function ProjectPage({ params }) {
   ) : null;
 
   return (
-    <SiteShell year={year} slot={hashtags}>
-      <main className="grid flex-1 gap-10 px-5 pb-16 md:px-[46px] lg:grid-cols-[16rem_1fr]">
-        <aside className="flex flex-col gap-4 text-sm lg:sticky lg:top-[calc(var(--header-height)+24px)] lg:self-start">
-          <div className="flex flex-col gap-1 border-t border-black pt-2">
-            <Label zh="計畫名稱" en="PROJECT TITLE" />
-            <Bilingual value={project.title} as="h1" className="text-base font-semibold leading-snug" />
+    <SiteShell year={year} fill slot={hashtags}>
+      <main className="relative mt-(--main-offset) grid min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none lg:grid-cols-[400px_minmax(0,1fr)] lg:overflow-hidden">
+        <aside className="flex flex-col px-5 text-sm md:px-[45px] lg:min-h-0 lg:border-r lg:border-ink">
+          <div className="flex flex-col lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:scrollbar-none">
+            <ProjectSectionLink
+              href="#description"
+              data-aside-align
+              className="flex flex-col gap-2 border-t border-ink pt-2 hover:opacity-60 pb-2"
+            >
+              <Label zh="計畫名稱" en="PROJECT TITLE" />
+              <Bilingual value={project.title} as="h1" className="text-body font-medium" />
+            </ProjectSectionLink>
+            <ProjectSectionLink href="#creators" className="flex flex-col gap-2 border-t border-ink pt-2 hover:opacity-60 pb-2">
+              <Label zh="團隊" en="CREATORS" />
+              <Bilingual value={project.team} className="text-body font-medium" />
+            </ProjectSectionLink>
+            <nav aria-label="Sections" className="flex flex-col border-t border-ink">
+              {sections.map((s) => (
+                <ProjectSectionLink key={s.id} href={`#${s.id}`} className="border-b border-ink py-2 text-xs hover:opacity-60">
+                  {s.zh} <span lang="en">{s.en}</span>
+                </ProjectSectionLink>
+              ))}
+            </nav>
           </div>
-          <div className="flex flex-col gap-1 border-t border-black pt-2">
-            <Label zh="團隊" en="CREATORS" />
-            <Bilingual value={project.team} className="text-base font-semibold" />
-          </div>
-          <nav aria-label="Sections" className="flex flex-col border-t border-black">
-            {SECTIONS.map((s) => (
-              <a key={s.id} href={`#${s.id}`} className="border-b border-black py-2 text-xs hover:underline">
-                {s.zh} <span lang="en">{s.en}</span>
-              </a>
-            ))}
-          </nav>
-          <div className="flex flex-col gap-1 border-t border-black pt-2">
-            <Label zh="進駐類型" en="RESIDENCY TYPE" />
-            {project.residencyTypes.map((t) => (
-              <p key={t.en ?? t.zh} className="font-semibold">
-                {[t.zh, t.en].filter(Boolean).join(" ")}
+          <div className="mt-auto shrink-0">
+            <div className="flex flex-col gap-2 border-t border-ink pt-2 pb-2 max-lg:border-t-0">
+              <Label zh="進駐類型" en="RESIDENCY TYPE" />
+              {project.residencyTypes.map((t) => (
+                <p key={t.en ?? t.zh} className="font-semibold">
+                  {[t.zh, t.en].filter(Boolean).join(" ")}
+                </p>
+              ))}
+            </div>
+            <div className="flex flex-col gap-2 border-t border-ink pt-2 pb-9">
+              <Label zh="進駐期間" en="RESIDENCY PERIOD" />
+              <p className="font-semibold tabular-nums">
+                {project.period.start} ~ {project.period.end}
               </p>
-            ))}
+            </div>
           </div>
-          <div className="flex flex-col gap-1 border-t border-black pt-2">
-            <Label zh="進駐期間" en="RESIDENCY PERIOD" />
-            <p className="font-semibold tabular-nums">
-              {project.period.start} ~ {project.period.end}
-            </p>
-          </div>
+        </aside>
+
+        <div className="flex min-w-0 flex-col px-5 pb-[70vh] scrollbar-none md:px-[46px] lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">
+          <ProjectHashScroll />
+          <ScrollTopButton className="lg:left-[calc(50%+200px)]" />
+          {project.coverUrl ? (
+            <div className="relative mb-8 aspect-[16/7] w-full bg-zinc-100">
+              <Image src={project.coverUrl} alt="" fill sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover" priority />
+            </div>
+          ) : null}
+
+          <Section id="description" zh="計畫說明" en="PROJECT DESCRIPTION">
+            <div className="flex flex-col gap-8">
+              <Bilingual value={project.title} as="p" className="text-[32px] font-semibold leading-10" />
+              <BilingualHtml value={project.description} />
+            </div>
+          </Section>
+
+          <Section id="creators" zh="團隊簡介" en="ABOUT THE CREATORS">
+            <div className="flex flex-col gap-8">
+              {project.video ? (
+                <ProjectVideo
+                  src={project.video.src}
+                  poster={project.video.posterUrl}
+                  title={project.video.title.zh ?? project.video.title.en ?? "Video"}
+                />
+              ) : null}
+              {project.members.length ? (
+                project.members.map((m) => (
+                  <div key={m.id} className="flex flex-col gap-8">
+                    <div className="flex items-end justify-between gap-4">
+                      <Bilingual value={m.name} className="text-[32px] font-semibold leading-10" />
+                      {m.imageUrl ? (
+                        <Image src={m.imageUrl} alt="" width={64} height={64} className="size-16 rounded-full object-cover" />
+                      ) : null}
+                    </div>
+                    <BilingualHtml value={m.bio} />
+                  </div>
+                ))
+              ) : (
+                <Bilingual value={project.team} className="text-[32px] font-semibold" />
+              )}
+            </div>
+          </Section>
+
+          {hasSummary ? (
+            <Section {...SECTIONS[0]}>
+              <BilingualHtml value={project.summary} />
+            </Section>
+          ) : null}
+
+          {hasPrograms ? (
+            <Section {...SECTIONS[1]}>
+              <div className="flex flex-col gap-8">
+                {project.eventPhotos.length ? <EventPhotoSlider photos={project.eventPhotos} /> : null}
+                <EventList events={project.events} />
+              </div>
+            </Section>
+          ) : null}
+
+          {hasConsultants ? (
+            <Section {...SECTIONS[2]}>
+              <div className="flex flex-col gap-8 pb-8">
+                {project.advisors.map((m) => (
+                  <div key={m.id} className="flex flex-col gap-4">
+                    <p className="text-[15px] font-semibold tracking-name">
+                      {m.name.zh}
+                      {m.name.zh && m.name.en ? " " : null}
+                      {m.name.en ? <span lang="en">{m.name.en}</span> : null}
+                    </p>
+                    {m.bio.zh || m.bio.en ? <BilingualHtml value={m.bio} /> : null}
+                  </div>
+                ))}
+              </div>
+            </Section>
+          ) : null}
+
+          {project.observer.reports.length ? (
+            <Section {...SECTIONS[3]}>
+              <ul className="flex flex-col gap-6 pb-8">
+                {project.observer.reports.map((r) => (
+                  <li key={r.id} className="flex flex-col gap-2">
+                    {r.author.zh || r.author.en ? (
+                      <p className="text-[15px] font-semibold tracking-name">
+                        {r.author.zh}
+                        {r.author.zh && r.author.en ? " " : null}
+                        {r.author.en ? <span lang="en">{r.author.en}</span> : null}
+                      </p>
+                    ) : null}
+                    <a
+                      href={r.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm underline underline-offset-2 hover:opacity-60"
+                    >
+                      {r.title.zh ?? r.title.en}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
+
           {project.hashtags.length ? (
-            <ul aria-label="Hashtags" className="flex flex-wrap gap-x-3 border-t border-black pt-2 text-xs uppercase md:hidden">
+            <ul aria-label="Hashtags" className="flex flex-wrap gap-x-3 border-t border-ink pt-2 pb-3 text-xs uppercase md:hidden">
               {project.hashtags.map((tag) => (
                 <li key={tag}>{tag}</li>
               ))}
             </ul>
           ) : null}
-        </aside>
-
-        <div className="flex min-w-0 flex-col gap-12">
-          <section id="description" aria-labelledby="description-label" className="flex flex-col gap-4">
-            {project.coverUrl ? (
-              <div className="relative aspect-[16/7] w-full bg-zinc-100">
-                <Image src={project.coverUrl} alt="" fill sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover" priority />
-              </div>
-            ) : null}
-            <h2 id="description-label" className="border-t border-black pt-3 text-xs font-semibold">
-              計畫說明 <span lang="en">PROJECT DESCRIPTION</span>
-            </h2>
-            <Bilingual value={project.title} as="p" className="text-2xl font-semibold leading-snug" />
-            <BilingualHtml value={project.description} />
-          </section>
-
-          <Section id="creators" zh="團隊簡介" en="ABOUT THE CREATORS">
-            {project.video ? (
-              <div className="aspect-video w-full bg-black">
-                <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${project.video.youtubeId}`}
-                  title={project.video.title.zh ?? project.video.title.en ?? "Video"}
-                  loading="lazy"
-                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                  className="h-full w-full"
-                />
-              </div>
-            ) : null}
-            {project.members.length ? (
-              project.members.map((m) => (
-                <div key={m.id} className="flex flex-col gap-4">
-                  <div className="flex items-end justify-between gap-4">
-                    <Bilingual value={m.name} className="text-2xl" />
-                    {m.imageUrl ? (
-                      <Image src={m.imageUrl} alt="" width={64} height={64} className="size-16 rounded-full object-cover" />
-                    ) : null}
-                  </div>
-                  <BilingualHtml value={m.bio} />
-                </div>
-              ))
-            ) : (
-              <Bilingual value={project.team} className="text-2xl" />
-            )}
-          </Section>
-
-          <Section {...SECTIONS[0]}>
-            <BilingualHtml value={project.summary} />
-          </Section>
-
-          <Section {...SECTIONS[1]}>
-            {project.eventPhotos.length ? (
-              <ul className="flex snap-x gap-2 overflow-x-auto">
-                {project.eventPhotos.map((photo) => (
-                  <li key={photo.id} className="relative aspect-[16/9] w-full shrink-0 snap-start bg-zinc-100">
-                    <Image src={photo.url} alt={photo.alt} fill sizes="(min-width: 1024px) 70vw, 100vw" className="object-cover" />
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <EventList events={project.events} showDescription />
-          </Section>
-
-          <Section {...SECTIONS[2]}>
-            {project.advisors.length ? null : <p className="text-zinc-500">Not in the backend yet.</p>}
-          </Section>
-
-          <Section {...SECTIONS[3]}>
-            {project.observer.person ? null : <p className="text-zinc-500">Observer name not in the backend yet.</p>}
-            <ul className="flex flex-col gap-2">
-              {project.observer.reports.map((r) => (
-                <li key={r.id}>
-                  <a href={r.url} target="_blank" rel="noopener noreferrer" className="underline">
-                    {r.title.zh ?? r.title.en}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Section>
         </div>
       </main>
     </SiteShell>

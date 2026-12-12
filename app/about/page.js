@@ -5,6 +5,8 @@ import { aboutLinks } from "@/content/about";
 import { getAbout } from "@/lib/graphql/queries/about";
 import { getDefaultYear } from "@/lib/graphql/queries/labs";
 
+export const instant = false;
+
 export const metadata = { title: "About", alternates: { canonical: "/about" } };
 
 function Links() {

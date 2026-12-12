@@ -35,7 +35,7 @@ Pages are prerendered during `next build`, so the API must be reachable and the 
 - Client: `lib/graphql/client.js` (`server-only`).
 - `npm run codegen` validates every query against the schema and writes types to `lib/graphql/__generated__/types.d.ts`; use them through JSDoc.
 - Normalizers in `lib/normalize.js` handle Odoo quirks (see `docs/data-mapping.md`).
-- Cached data refreshes hourly. To refresh now: `curl -X POST -H "x-revalidate-secret: $REVALIDATE_SECRET" <site>/api/revalidate` (optional JSON body `{"tags":["project-47"]}`).
+- Cached data refreshes hourly in production. `next dev` expires CMS reads after a couple of seconds, so a browser refresh picks up backend publish/draft changes. To refresh a production cache now: `curl -X POST -H "x-revalidate-secret: $REVALIDATE_SECRET" <site>/api/revalidate` (optional JSON body `{"tags":["project-47"]}`).
 
 ## Routes
 

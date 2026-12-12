@@ -36,6 +36,7 @@ type LabType {
   color: Int
   projects: [ProjectType]
   events: [EventType]
+  press: [PressType]
   projectCount: Int
   eventCount: Int
   pressCount: Int
@@ -350,12 +351,24 @@ type PressType {
   titleZhTw: String
   url: String
   pressType: String
+  pressTypeInfo: PressCategoryType
   publishedDate: String
   content: String
   contentZhTw: String
   isFeatured: Boolean
   state: String
   publisher: MediaOutletType
+  author: ContributorType
+}
+
+"""GraphQL type for labs.press.category"""
+type PressCategoryType {
+  id: ID
+  name: String
+  nameZhTw: String
+  code: String
+  sequence: Int
+  pressCount: Int
 }
 
 """GraphQL type for labs.media.outlet (press publisher)"""

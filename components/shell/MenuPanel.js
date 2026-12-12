@@ -42,7 +42,7 @@ export default function MenuPanel({ year, years, sections, upcoming }) {
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
-          className={`flex h-(--bar-height) w-full shrink-0 items-center justify-between px-5 font-display text-bar tracking-[-0.1em] md:px-[31px] ${
+          className={`flex h-(--bar-height) w-full shrink-0 items-center justify-between px-5 font-display text-bar tracking-[-0.1em] md:h-[calc(var(--bar-height)-1px)] md:px-[31px] ${
             open ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink hover:text-paper"
           }`}
         >
@@ -55,7 +55,7 @@ export default function MenuPanel({ year, years, sections, upcoming }) {
           hidden={!open}
           className="flex min-h-0 flex-col gap-10 overflow-y-auto px-5 pb-10 md:min-h-[494px] md:justify-between md:gap-12 md:px-[31px] md:pb-[40px]"
         >
-          <ul className="grid grid-cols-4 gap-x-[0.3em] gap-y-[0.45em] font-display text-bar tracking-[-0.1em]">
+          <ul className="menu-years font-display text-bar tracking-[-0.1em]">
             {years.map((y) => (
               <li key={y.year}>
                 {y.hasProjects ? (
@@ -82,7 +82,11 @@ export default function MenuPanel({ year, years, sections, upcoming }) {
               <ul className="mt-3 divide-y divide-paper/40 border-t border-paper/40">
                 {upcoming.map((e) => (
                   <li key={e.id}>
-                    <Link href={`/${year}/events`} onClick={close} className="block py-2 text-body">
+                    <Link
+                      href={`/${year}/events?event=${encodeURIComponent(e.id)}`}
+                      onClick={close}
+                      className="block py-2 text-body"
+                    >
                       <span className="block text-tag tabular-nums opacity-70">{e.schedule?.date}</span>
                       {e.name.zh || e.name.en}
                     </Link>
@@ -90,9 +94,7 @@ export default function MenuPanel({ year, years, sections, upcoming }) {
                 ))}
               </ul>
             </section>
-          ) : (
-            <p className="text-body opacity-60 md:hidden">近期活動 UPCOMING EVENTS — none listed</p>
-          )}
+          ) : null}
 
           <ul className="text-menu">
             {sections.map((s) => (
