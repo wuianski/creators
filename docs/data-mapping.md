@@ -10,7 +10,7 @@ Status: **OK** = available, **Partial** = available with workarounds, **Missing*
 | --- | --- | --- |
 | Header year (`2024 CREATORS`) | `Lab` whose `name` matches `^(\d{4}) CREATORS$` | OK |
 | Menu year list (2027–2021) | CREATORS labs | Partial: backend has 2024, 2021, 2020, 2019, 2018. No 2022, 2023, 2025–2027 labs. 2018–2021 return no projects although `projectCount` is 15–17 |
-| Menu sections 計劃與團隊 / 年度觀察團 / 活動 / 出版 | site routes | OK (static) |
+| Menu sections 團隊與計畫 / 年度觀察團 / 活動 / 出版 | site routes | OK (static) |
 
 Other labs (`FUTURE VISION LAB`, `C-LAB Taiwan Sound Lab`) are not part of this site.
 
@@ -58,8 +58,8 @@ Other labs (`FUTURE VISION LAB`, `C-LAB Taiwan Sound Lab`) are not part of this 
 | About text (zh + en) | lab with `code: "LAB037"` (lab 37 `CREATORS`), its first project (122 `關於CREATORS`): `descriptionZhTw` / `description` (HTML) | OK |
 | About photos | the same project's `photos[]` (6 JPGs, ordered by `sequence`) | OK |
 | About Facebook / Instagram / C-LAB links | — | Missing: static in `content/about.js`; Facebook and Instagram URLs not provided |
-| 出版 publish: book title (zh + en), description | LAB037 press items | Missing: lab 37 reports `pressCount: 2`, but these are lab-level press records. The API only exposes press through `project.press`, and project 122 has none. Kept as static content in `content/publications.js` |
-| 出版 cover image (JPG) and PDF download on click | attachments of LAB037 press items | Missing: `PressType` has no attachment field. The page already renders the cover as a download link when `pdfUrl` is set |
+| 出版 publish: book title (zh + en), description | LAB037 project titled `Publish CREATORS` (出版 CREATORS), its published `press[]`: `titleZhTw` / `title`, `contentZhTw` / `content` | OK |
+| 出版 cover image (JPG) and PDF | that press item's `attachments[]`: image mimetype is the cover, `application/pdf` is the file. The PDF link opens the CMS URL in a new tab; the CMS serves it inline | OK |
 
 Media host: `https://unzip.clab.org.tw/cdn/...` (`MEDIA_HOSTNAME=unzip.clab.org.tw`). Video thumbnails come from `i.ytimg.com`.
 
@@ -83,6 +83,6 @@ Media host: `https://unzip.clab.org.tw/cdn/...` (`MEDIA_HOSTNAME=unzip.clab.org.
 5. Add English names for 吳梓安 (Tzuan WU) and 林亭君 (Xia LIN), and real photos. Assign the `Annual Event` type to the 2024 annual events (at least event 270, 開放工作室).
 6. Project 43 (臨時精神會所) is in the backend but not in the design. Which is correct?
 7. Can the summary, hashtags, video and observer report become dedicated fields instead of press items matched by title or URL?
-8. Publications: expose LAB037's lab-level press items (e.g. `LabType.press` or `presses(labId)`) and their attachments (e.g. `PressType.attachments { name mimetype url }`), so the site can use the JPG as the cover and the PDF as the download. The PDF should be served with `Content-Disposition: attachment`, because the HTML `download` attribute is ignored for files on another domain.
+8. Publications are project 127 `Publish CREATORS` press items, with `attachments`. The PDF opens in a new tab from the CMS URL (`Content-Disposition: inline`).
 9. Can `"false"` be returned as `null` for empty fields, and role names get `nameZhTw`?
 10. Please check the event end dates that fall in 2026.

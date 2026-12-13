@@ -249,6 +249,17 @@ export type PageInfo = {
   totalCount?: Maybe<Scalars['Int']['output']>;
 };
 
+/** File attached to a press item, such as a cover image or a PDF. */
+export type PressAttachmentType = {
+  __typename?: 'PressAttachmentType';
+  fileSize?: Maybe<Scalars['Int']['output']>;
+  id?: Maybe<Scalars['ID']['output']>;
+  mimetype?: Maybe<Scalars['String']['output']>;
+  name?: Maybe<Scalars['String']['output']>;
+  path?: Maybe<Scalars['String']['output']>;
+  url?: Maybe<Scalars['String']['output']>;
+};
+
 /** GraphQL type for labs.press.category */
 export type PressCategoryType = {
   __typename?: 'PressCategoryType';
@@ -263,6 +274,7 @@ export type PressCategoryType = {
 /** GraphQL type for labs.project.press */
 export type PressType = {
   __typename?: 'PressType';
+  attachments?: Maybe<Array<Maybe<PressAttachmentType>>>;
   author?: Maybe<ContributorType>;
   content?: Maybe<Scalars['String']['output']>;
   contentZhTw?: Maybe<Scalars['String']['output']>;
@@ -585,7 +597,7 @@ export type LabEventsQueryVariables = Exact<{
 }>;
 
 
-export type LabEventsQuery = { events: Array<{ id: string | null, name: string | null, nameZhTw: string | null, displayName: string | null, description: string | null, descriptionZhTw: string | null, eventType: string | null, state: string | null, isPublic: boolean | null, startDatetime: string | null, endDatetime: string | null, eventUrl: string | null, location: { name: string | null, nameZhTw: string | null } | null, eventTypes: Array<{ name: string | null, nameZhTw: string | null } | null> | null, image1920Media: { url: string | null } | null, featuredPhotoMedia: { url: string | null } | null, photos: Array<{ id: string | null, description: string | null, isFeatured: boolean | null, sequence: number | null, imageMedia: { url: string | null } | null } | null> | null, projects: Array<{ id: string | null } | null> | null } | null> | null };
+export type LabEventsQuery = { events: Array<{ id: string | null, name: string | null, nameZhTw: string | null, displayName: string | null, description: string | null, descriptionZhTw: string | null, eventType: string | null, state: string | null, isPublic: boolean | null, startDatetime: string | null, endDatetime: string | null, eventUrl: string | null, location: { name: string | null, nameZhTw: string | null } | null, eventTypes: Array<{ name: string | null, nameZhTw: string | null } | null> | null, image1920Media: { url: string | null } | null, featuredPhotoMedia: { url: string | null } | null, photos: Array<{ id: string | null, description: string | null, isFeatured: boolean | null, sequence: number | null, imageMedia: { url: string | null } | null } | null> | null, projects: Array<{ id: string | null, participationDisplay: string | null, participants: Array<{ id: string | null, displayName: string | null, nameZhTw: string | null } | null> | null, participantCollectives: Array<{ id: string | null, displayName: string | null, nameZhTw: string | null } | null> | null } | null> | null } | null> | null };
 
 export type CreatorsLabsQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -612,3 +624,15 @@ export type ProjectDetailQueryVariables = Exact<{
 
 
 export type ProjectDetailQuery = { project: { id: string | null, title: string | null, titleZhTw: string | null, description: string | null, descriptionZhTw: string | null, startDate: string | null, endDate: string | null, state: string | null, active: boolean | null, participationDisplay: string | null, image1920Media: { url: string | null } | null, featuredPhotoMedia: { url: string | null } | null, lab: { id: string | null, name: string | null } | null, tags: Array<{ id: string | null, name: string | null, nameZhTw: string | null } | null> | null, participants: Array<{ id: string | null, displayName: string | null, nameZhTw: string | null, introduction: string | null, introductionZhTw: string | null, biography: string | null, biographyZhTw: string | null, image1920Media: { url: string | null } | null } | null> | null, participantCollectives: Array<{ id: string | null, displayName: string | null, nameZhTw: string | null, description: string | null, descriptionZhTw: string | null, image1920Media: { url: string | null } | null } | null> | null, photos: Array<{ id: string | null, description: string | null, sequence: number | null, imageMedia: { url: string | null } | null } | null> | null, events: Array<{ id: string | null, name: string | null, nameZhTw: string | null, displayName: string | null, description: string | null, descriptionZhTw: string | null, startDatetime: string | null, endDatetime: string | null, eventUrl: string | null, state: string | null, isPublic: boolean | null, eventType: string | null, location: { name: string | null, nameZhTw: string | null } | null, eventTypes: Array<{ name: string | null, nameZhTw: string | null } | null> | null, image1920Media: { url: string | null } | null, featuredPhotoMedia: { url: string | null } | null } | null> | null, press: Array<{ id: string | null, title: string | null, titleZhTw: string | null, url: string | null, publishedDate: string | null, content: string | null, contentZhTw: string | null, state: string | null, pressTypeInfo: { name: string | null, nameZhTw: string | null } | null, author: { id: string | null, displayName: string | null, nameZhTw: string | null, introduction: string | null, introductionZhTw: string | null, biography: string | null, biographyZhTw: string | null, image1920Media: { url: string | null } | null } | null, publisher: { name: string | null, nameZhTw: string | null } | null } | null> | null } | null };
+
+export type PublicationsLabsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type PublicationsLabsQuery = { labs: Array<{ id: string | null, code: string | null } | null> | null };
+
+export type PublicationsProjectsQueryVariables = Exact<{
+  labId: string | number;
+}>;
+
+
+export type PublicationsProjectsQuery = { projects: Array<{ id: string | null, title: string | null, press: Array<{ id: string | null, title: string | null, titleZhTw: string | null, content: string | null, contentZhTw: string | null, state: string | null, attachments: Array<{ id: string | null, name: string | null, mimetype: string | null, url: string | null } | null> | null } | null> | null } | null> | null };

@@ -359,6 +359,17 @@ type PressType {
   state: String
   publisher: MediaOutletType
   author: ContributorType
+  attachments: [PressAttachmentType]
+}
+
+"""File attached to a press item, such as a cover image or a PDF."""
+type PressAttachmentType {
+  id: ID
+  name: String
+  mimetype: String
+  fileSize: Int
+  url: String
+  path: String
 }
 
 """GraphQL type for labs.press.category"""

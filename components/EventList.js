@@ -7,22 +7,40 @@ import RichText from "@/components/RichText";
 
 const LIST_GRID =
   "grid w-full min-w-0 grid-cols-1 gap-x-6 @xl:grid-cols-2 @4xl:grid-cols-[minmax(0,0.35fr)_minmax(0,2fr)_minmax(0,1.55fr)_minmax(0,1.5fr)]";
+const LIST_GRID_TEAM =
+  "grid w-full min-w-0 grid-cols-1 gap-x-8 gap-y-1 @xl:grid-cols-2 @4xl:grid-cols-[minmax(0,0.4fr)_minmax(0,2fr)_minmax(0,1.15fr)_minmax(0,1fr)]";
 const ROW_GRID =
-  "col-span-full grid min-w-0 w-full grid-cols-1 gap-y-2 text-left text-sm @xl:grid-cols-subgrid @xl:items-start";
+  "col-span-full grid min-w-0 w-full grid-cols-1 gap-x-8 gap-y-1 text-left @xl:grid-cols-subgrid @xl:items-start";
 const CELL = "min-w-0 text-left break-words";
 
-function EventCells({ e }) {
+function EventCells({ e, showTeam }) {
+  const place = e.location?.zh ?? e.location?.en;
   return (
     <>
-      <p className={`${CELL} text-xs text-zinc-500`}>{e.type?.zh ?? e.type?.en}</p>
+      <p className={showTeam ? `${CELL} text-[12px]` : `${CELL} text-xs text-zinc-500`}>{e.type?.zh ?? e.type?.en}</p>
       <div className={CELL}>
-        <Bilingual value={e.name} enClassName="text-zinc-600" />
+        <Bilingual value={e.name} className={showTeam ? "font-medium" : undefined} enClassName={showTeam ? "" : "text-zinc-600"} />
       </div>
-      <p className={`${CELL} tabular-nums`}>
-        <span className="block">{e.schedule?.date}</span>
-        <span className="block">{e.schedule?.time}</span>
-      </p>
-      <p className={CELL}>{e.location ? `地點｜${e.location.zh ?? e.location.en}` : null}</p>
+      {showTeam ? (
+        <div className={CELL}>
+          <Bilingual value={e.team} className="font-normal md:text-right" />
+        </div>
+      ) : null}
+      {showTeam ? (
+        <div className={`${CELL} text-[12px]`}>
+          {e.schedule?.date ? <span className="block tabular-nums">{e.schedule.date}</span> : null}
+          {e.schedule?.time ? <span className="block tabular-nums">{e.schedule.time}</span> : null}
+          {place ? <span className="block">{`地點｜${place}`}</span> : null}
+        </div>
+      ) : (
+        <>
+          <p className={`${CELL} tabular-nums`}>
+            <span className="block">{e.schedule?.date}</span>
+            <span className="block">{e.schedule?.time}</span>
+          </p>
+          <p className={CELL}>{place ? `地點｜${place}` : null}</p>
+        </>
+      )}
     </>
   );
 }
@@ -32,7 +50,7 @@ function EventCells({ e }) {
  * `initialOpenId` opens that row on load and scrolls it to just below a sticky header, if the scroller has one.
  * `topBorder` draws the line above the first row; the events page supplies its own sticky line instead.
  */
-export default function EventList({ events, detailLink = false, initialOpenId = null, topBorder = true }) {
+export default function EventList({ events, detailLink = false, initialOpenId = null, topBorder = true, showTeam = false }) {
   const startOpen = events.some((e) => e.id === initialOpenId) ? initialOpenId : null;
   const [openId, setOpenId] = useState(startOpen);
 
@@ -58,7 +76,7 @@ export default function EventList({ events, detailLink = false, initialOpenId = 
 
   return (
     <div className="@container min-w-0 w-full pb-3">
-      <ul className={`${LIST_GRID} ${topBorder ? "border-t border-ink" : ""}`}>
+      <ul className={`${showTeam ? LIST_GRID_TEAM : LIST_GRID} ${topBorder ? "border-t border-ink" : ""}`}>
         {events.map((e, i) => {
           const open = e.id === openId;
           const panelId = `program-panel-${e.id}`;
@@ -71,20 +89,20 @@ export default function EventList({ events, detailLink = false, initialOpenId = 
                 aria-expanded={open}
                 aria-controls={panelId}
                 onClick={() => setOpenId(open ? null : e.id)}
-                className={`${ROW_GRID} cursor-pointer py-3 hover:opacity-60 ${!last && !open ? "border-b border-ink" : ""}`}
+                className={`${ROW_GRID} cursor-pointer hover:opacity-60 ${showTeam ? "pt-[3px] pb-[18px] text-body tracking-name" : "py-3 text-sm"} ${!last && !open ? "border-b border-ink" : ""}`}
               >
-                <EventCells e={e} />
+                <EventCells e={e} showTeam={showTeam} />
               </button>
               {open ? (
                 <div id={panelId} className={`col-span-full pb-6 ${last ? "" : "border-b border-ink"}`}>
-                  <RichText html={e.description.zh} lang="zh-Hant" className="text-sm leading-6" />
-                  <RichText html={e.description.en} lang="en" className="mt-4 text-sm leading-6" />
+                  <RichText html={e.description.zh} lang="zh-Hant" className={showTeam ? "text-[14px] leading-6" : "text-sm leading-6"} />
+                  <RichText html={e.description.en} lang="en" className={showTeam ? "mt-4 text-[14px] leading-6" : "mt-4 text-sm leading-6"} />
                   {detailLink && e.url ? (
                     <a
                       href={e.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-4 inline-block text-sm underline underline-offset-2 hover:opacity-60"
+                      className={`mt-4 inline-block underline underline-offset-2 hover:opacity-60 ${showTeam ? "text-[14px]" : "text-sm"}`}
                     >
                       詳情
                     </a>

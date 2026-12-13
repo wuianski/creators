@@ -8,7 +8,7 @@ import { getYear } from "@/lib/graphql/queries/labs";
 // Rendered per request: the page number comes from ?page=.
 export const instant = false;
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 8;
 
 /** `?page=` as a positive integer; null when malformed. Missing means page 1. */
 function parsePage(value) {
@@ -80,6 +80,7 @@ export default async function EventsPage({ params, searchParams }) {
           <EventList
             events={shown}
             detailLink
+            showTeam
             initialOpenId={openId}
             topBorder={false}
           />

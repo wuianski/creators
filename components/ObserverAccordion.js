@@ -7,11 +7,11 @@ import RichText from "@/components/RichText";
 /**
  * 年度觀察團: one open panel at a time. Header stays the name + role row.
  */
-export default function ObserverAccordion({ observers }) {
+export default function ObserverAccordion({ observers, topBorder = true }) {
   const [openId, setOpenId] = useState(null);
 
   return (
-    <ul className="divide-y divide-ink border-t border-ink">
+    <ul className={`divide-y divide-ink ${topBorder ? "border-t border-ink" : ""}`}>
       {observers.map((o) => {
         const open = o.id === openId;
         const panelId = `observer-panel-${o.id}`;

@@ -10,6 +10,7 @@ import { getYears } from "@/lib/graphql/queries/labs";
 export default async function SiteShell({
   year,
   header = true,
+  showYear = true,
   fill = false,
   slot = null,
   active = null,
@@ -21,7 +22,7 @@ export default async function SiteShell({
 
   return (
     <>
-      {header ? <SiteHeader year={year} /> : null}
+      {header ? <SiteHeader year={year} showYear={showYear} /> : null}
       <div
         className={
           fill

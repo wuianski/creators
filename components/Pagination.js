@@ -1,35 +1,38 @@
 import Link from "next/link";
 
-/** Page links; `hrefFor(n)` builds the URL of page n. */
-export default function Pagination({ page, pageCount, hrefFor }) {
+/**
+ * Page controls. `hrefFor` renders links; `onChange` renders buttons that stay on the page.
+ */
+export default function Pagination({ page, pageCount, hrefFor, onChange }) {
   if (pageCount <= 1) return null;
 
   const pages = Array.from({ length: pageCount }, (_, i) => i + 1);
-  const arrow = (label, symbol, target) =>
-    target ? (
-      <Link href={hrefFor(target)} aria-label={label} className="px-1 hover:opacity-60">
-        {symbol}
+  const control = (target, { label, current = false, children }) => {
+    const className = `px-1 ${current ? "font-semibold underline underline-offset-4" : "hover:opacity-60"}`;
+    if (!target) return <span aria-hidden className="px-1 opacity-30">{children}</span>;
+    if (onChange) {
+      return (
+        <button type="button" aria-label={label} aria-current={current ? "page" : undefined} onClick={() => onChange(target)} className={className}>
+          {children}
+        </button>
+      );
+    }
+    return (
+      <Link href={hrefFor(target)} aria-label={label} aria-current={current ? "page" : undefined} className={className}>
+        {children}
       </Link>
-    ) : (
-      <span aria-hidden className="px-1 opacity-30">
-        {symbol}
-      </span>
     );
+  };
 
   return (
     <nav aria-label="Pagination" className="flex items-center justify-center gap-4 pt-6 text-sm tabular-nums">
-      {arrow("Previous page", "←", page > 1 ? page - 1 : null)}
+      {control(page > 1 ? page - 1 : null, { label: "Previous page", children: "←" })}
       {pages.map((p) => (
-        <Link
-          key={p}
-          href={hrefFor(p)}
-          aria-current={p === page ? "page" : undefined}
-          className={`px-1 ${p === page ? "font-semibold underline underline-offset-4" : "hover:opacity-60"}`}
-        >
-          {p}
-        </Link>
+        <span key={p} className="contents">
+          {control(p, { current: p === page, children: p })}
+        </span>
       ))}
-      {arrow("Next page", "→", page < pageCount ? page + 1 : null)}
+      {control(page < pageCount ? page + 1 : null, { label: "Next page", children: "→" })}
     </nav>
   );
 }
