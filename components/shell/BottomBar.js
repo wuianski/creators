@@ -9,7 +9,6 @@ import MenuPanel from "@/components/shell/MenuPanel";
 export default function BottomBar({ year, years, upcoming, slot, active }) {
   const sections = [
     { href: "/projects", label: "團隊與計畫" },
-    { href: "/observers", label: "年度觀察團" },
     { href: "/events", label: "活動" },
     { href: "/publications", label: "出版" },
   ];
