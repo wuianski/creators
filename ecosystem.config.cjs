@@ -7,7 +7,7 @@ module.exports = {
       args: "start",
       env: {
         NODE_ENV: "production",
-        PORT: 3000,
+        PORT: 3030,
       },
       max_memory_restart: "512M",
       kill_timeout: 15000,

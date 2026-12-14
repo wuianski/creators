@@ -56,6 +56,6 @@ npm run build
 pm2 start ecosystem.config.cjs   # first time; later: pm2 reload creators
 ```
 
-- The app listens on `PORT` (default 3000). Nginx proxies to `http://127.0.0.1:3000`.
+- The app listens on `PORT` (default 3030). Nginx proxies to `http://127.0.0.1:3030`.
 - `next.config.mjs` sends `X-Accel-Buffering: no` so Nginx streams responses.
 - Health check: `GET /api/health` returns `{ "ok": true }`.
