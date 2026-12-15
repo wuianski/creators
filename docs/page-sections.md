@@ -1,54 +1,142 @@
-# 年度頁與專案頁：區塊、API 資料與顯示條件
+# Pages: sections, API data, and display conditions
 
-涵蓋 `app/[year]/page.js` 與 `app/[year]/projects/[id]/page.js` 畫面上的每個區塊，包含頁首與底欄。資料都來自 Odoo GraphQL。
+Every route under `app/`. Data comes from the Odoo GraphQL API unless a row says otherwise.
 
-## 頁面是否存在
+**Editor** is what a backend content editor has to set. Exact titles are case-sensitive. A row marked **—** is layout or code only.
 
-| 頁面 | 條件 | 否則 |
-| --- | --- | --- |
-| `/[year]` | 年度是四位數字，而且對到名稱符合 `YYYY CREATORS`、`active === true` 的 lab | 404 |
-| `/[year]/projects/[id]` | id 是數字，專案 `active === true`，而且所屬 lab 就是這個年度 | 404 |
+These strings and switches decide whether a block appears:
 
-## 年度頁 `app/[year]/page.js`
+- A lab must be active and named `YYYY CREATORS`. A year with no active project stays grey in the menu.
+- The 年度觀察團 tag is only for the roster project. The first participant is 召集人. Draft and inactive people are hidden.
+- An observation report is press of type `文章/專題`, published, with a URL and the observer as author. Unpublished items keep the name and bio and drop the report link.
+- The project summary title must be exactly `Summary of Project Outcomes`. Consultants use `ACCOMPANYING CONSULTANTS` or 陪伴顧問. Hashtags use `Hashtag`. The annual video title must be exactly `Annual Video`.
+- Events on the events pages and the ticker must be public. The year-page 年度活動 block instead needs the annual type and status completed.
+- 講師 is only people attached directly to that event.
+- A photo description that starts with `Backfilled` is ignored.
+- About text is the lowest-sequence project in lab `LAB037`. The Facebook and Instagram links are not in the backend.
+- A book is published press on the project titled `Publish CREATORS` in that same lab. The first image attachment is the cover. The first PDF attachment is what Read opens.
 
-這頁先呼叫 `labs(active: true)`，再依 lab id 查專案、活動和 press。
+A year exists only when `labs(active: true)` returns a lab whose `name` matches `YYYY CREATORS`. **Editor:** keep the lab active and name it like `2024 CREATORS`. `hasProjects` is true when that lab has at least one project with `active` on. The default year is the newest year with an active project, otherwise the newest year.
 
-| 區塊 | 什麼時候出現 | API 與條件 | 畫面上用到的欄位 |
-| --- | --- | --- | --- |
-| 頁首 `YEAR CREATORS` | 一定出現 | 只用網址上的年度，沒有另外查資料 | 年度文字 |
-| 計劃與團隊 | 一定出現。沒有專案時是空列表 | `projects(labId, active: true)`。排除標籤符合「年度觀察團」或 “reviewing observer” 的那一筆。依 `sequence` 由小到大 | 團隊名（中文 `nameZhTw` 用頓號接、英文 `displayName` 用逗號接；沒有參與者時改用 `participationDisplay`，並去掉後面的 `(N total participants)`）、計畫名稱。封面優先用第一張照片，否則 `featuredPhotoMedia`，再否則 `image1920Media`。照片說明以 `Backfilled` 開頭的不採用 |
-| 年度影片 | 有符合的 press 才出現 | `lab(id).press`。`title` 必須剛好是 `Annual Video`、`state === "published"`，而且有 `url` | 標題用 `titleZhTw`，沒有就用 `title`。網址若是 YouTube 會轉成影片與預覽圖，否則原網址播放 |
-| 年度觀察團 | 名單至少一人或一個團體才出現 | 同一個 lab 裡，標籤是「年度觀察團」的那筆專案的 `allParticipants`、`allParticipantsCollective`。人要有 id，且 `state` 不是 `inactive` 或 `draft`。團體只要有 id。名單第一個角色是召集人，其餘是觀察員 | 姓名、大頭照。簡介優先 `introduction`，沒有才用 `biography`；團體用 `description`。展開後的負責項目來自其他專案的 press：`pressTypeInfo.nameZhTw === "文章/專題"`、`state === "published"`、有 `url`，而且作者 id 在這份名單裡。顯示團隊名、計畫名稱、報告標題，連結到 `url` |
-| 年度活動 | 至少一筆才出現 | `events(labId)`。類型是 `annual_event`、名稱像 “Annual Event”，或中英文含「年度活動」，而且 `state === "completed"`。不看 `isPublic`。依開始時間由舊到新 | 名稱。展開後：中英文說明、封面（`image1920Media`，否則 `featuredPhotoMedia`）、`eventUrl`（空白當成沒有）、活動照片。照片排除 `isFeatured`、沒有圖片網址、說明以 `Backfilled` 開頭，以及和封面同一張的；依 `sequence` 排序 |
-| 底欄跑馬燈 | 有活動才出現，否則整格空白 | 同一個 lab 裡 `isPublic === true` 的活動，依 `startDatetime` 取最新 5 筆，新的在前。不看今天日期，也不看結束日期 | 日期加中文名稱（沒有中文用英文）。點了連到 `/{year}/events?event=活動id` |
-| 選單年份 | 一定出現 | 同頁首那份 lab 清單，新的年度在前 | 有已發布專案（`projects.active === true`）的年份可點；沒有的年份是灰色、不能點 |
-| 選單近期活動 | 只有手機，而且至少一筆才出現 | 和跑馬燈同一份最新 5 筆 | 日期、名稱。連結同樣帶 `?event=活動id` |
-| 底欄 about / home / 選單其他連結 | 固定文字 | 不查 API | 團隊與計畫連到 `/projects`（所有年度已發布計畫合成一份列表，新年份在前、同一年依 `sequence`，頁面不顯示年份；每列依序是團隊、計畫、觀察員。觀察員是該計畫已發布「文章/專題」的作者，且作者在該年度觀察團名單裡；中英文都在同一列，不能單獨點，整列連到計畫頁。可搜尋團隊名、計畫名稱與觀察員姓名，每頁 6 筆）。年度觀察團連到 `/observers`（所有年度的觀察團名單合成一份列表，新年份在前、同一年維持召集人在先，頁面不顯示年份；可搜尋姓名，每頁 6 筆）。活動連到 `/events`（所有年度的公開活動合成一份列表，由新到舊，頁面不顯示年份）。出版連到 `/publications` |
+## Shared chrome
 
-## 專案頁 `app/[year]/projects/[id]/page.js`
+Used by every page except `/`, which redirects before the shell.
 
-主資料是 `project(id)`。press 只採用 `state === "published"`。算出來的其他 press（有網址、且不是下面任何一種）沒有畫出來。
+| Block | When it shows | API and condition | Fields on screen | Editor |
+| --- | --- | --- | --- | --- |
+| Header `YEAR CREATORS` | Shell `header` is on (default). Hidden on `/about` and `/publications` | Year text is the route year, or the default year when the route has none | Year is hidden when `showYear` is false (`/projects`, `/events`, `/observers`). The word CREATORS always shows | **—** The year comes from the lab name above |
+| Bottom bar `about` | Desktop and tablet. On a phone it is inside the menu | No API | Links to `/about`. Inverted when that page is current | **—** |
+| Bottom bar slot | Desktop and tablet. Empty when the page passes no slot | Page-specific. See each page | Year page: upcoming ticker. Project page: hashtags. `/events`, `/[year]/events`, `/projects`: search | **—** |
+| Menu years | Always, after opening menu | Same lab list as the header, newest first | A year with `hasProjects` links to `/{year}`. A year without projects is grey and not a link | **Editor:** an active project in that lab, or the year stays grey and cannot be opened |
+| Menu upcoming events | Phone only, and only when the list is not empty | Same five events as the year-page ticker for the shell's year | Date and name. Links to `/{year}/events?event={id}` | **Editor:** same as the year-page ticker |
+| Menu section links | Always, after opening menu | No API | 團隊與計畫 `/projects`, 活動 `/events`, 出版 `/publications`. `about` is an extra phone-only row | **—** |
+| Bottom bar `home` | Desktop and tablet | No API | Links to `/{shell year}`. Inverted on the year page | **—** |
 
-| 區塊 | 什麼時候出現 | 資料條件 | 畫面上用到的欄位 |
-| --- | --- | --- | --- |
-| 頁首 | 一定出現 | 年度來自所屬 lab | 年度文字 |
-| 左欄：計畫名稱 | 一定出現 | 專案本身 | `titleZhTw` / `title`。點了捲到「計畫說明」 |
-| 左欄：團隊 | 一定出現 | 個人參與者加上團體 | 和年度頁相同的團隊名稱規則。沒有人時仍顯示 `participationDisplay`。點了捲到「團隊簡介」 |
-| 左欄章節連結 | 右邊那個區塊存在才列出 | 見下面各區塊 | 執行成果摘要、公眾活動、陪伴顧問、年度觀察員 |
-| 進駐類型 | 標題一定出現；沒有標籤就只有標題 | `tags`，只去掉空值 | `nameZhTw` 與 `name` 接在同一行 |
-| 進駐期間 | 一定出現 | `startDate`、`endDate`，格式 `04.10(三) 2024` | 沒有日期時該側是空白，中間仍有 `~` |
-| 封面 | 有圖才出現 | `image1920Media`，沒有才用 `featuredPhotoMedia` | 圖片網址 |
-| 計畫說明 | 一定出現 | 專案的 `descriptionZhTw` / `description` | 再顯示一次計畫名稱。兩邊說明都空時顯示 “Not provided.” |
-| 團隊簡介 | 一定出現 | 見下列三列 | |
-| 團隊影片 | press 網址能解析成 YouTube id 才出現 | 已發布 press 裡，第一筆 `url` 含 `youtube.com/watch?v=`、`embed/`、`shorts/` 或 `youtu.be/` | 影片網址、預覽圖、press 標題 |
-| 成員 | 至少一位參與者或團體才出現；否則只顯示團隊名稱 | 個人在前、團體在後 | 姓名、大頭照（`image1920Media`，沒有就不顯示）。個人簡介優先 `introduction`，沒有用 `biography`；團體用 `description`。簡介兩邊都空時顯示 “Not provided.” |
-| 執行成果摘要 | 中文或英文有內容才出現 | 已發布 press，`title` 剛好是 `Summary of Project Outcomes` | `contentZhTw` / `content` |
-| 公眾活動 | 至少一筆公開活動才出現 | 專案的 `events`，`isPublic === true`。依 `startDatetime` 由新到舊 | 類型（`eventTypes` 裡先拿掉年度活動類型，沒有就用第一個）、名稱、日期時間、地點。展開後是中英文說明。沒有 `eventUrl` 按鈕 |
-| 活動照片輪播 | 公眾活動區塊裡，至少一張才出現 | 專案 `photos`：有圖片網址，且說明不是以 `Backfilled` 開頭。依 `sequence` | 圖片、說明；沒有說明就用計畫名稱 |
-| 陪伴顧問 | 至少一位才出現 | 已發布 press，`title` 是 `ACCOMPANYING CONSULTANTS` 或 `titleZhTw` 是「陪伴顧問」。同一位作者只留一次，要有作者 id | 作者姓名、簡介、大頭照。沒有簡介就只顯示名字 |
-| 年度觀察員 | 至少一篇報告才出現 | press 的 `pressTypeInfo.nameZhTw === "文章/專題"`、`state === "published"`、有 `url` | 作者姓名（兩邊都空就不顯示）、報告標題（中文沒有就用英文）、連結 `url` |
-| Hashtag | 至少一個才出現 | 已發布 press，`title` 剛好是 `Hashtag`。中英文 `content` 依位置交錯配對，沒有 `#` 會自動補上 | 桌機和平板放在底欄中間；手機放在內文最後、年度觀察員之後 |
-| TOP | 一定在頁面上，但捲動超過一個螢幕高度才顯示 | 不查 API | 按下回到該頁捲動區頂端 |
-| 底欄與選單 | 和年度頁同一套 | 年份清單、近期活動的條件相同 | 這頁沒有跑馬燈。底欄中間在桌機和平板是 hashtag，手機改放在內文底部 |
+## `/`
 
-左欄的「計畫名稱」和「團隊」不管內容空不空都會留著。其餘四個章節連結跟右邊的區塊一起出現或一起消失。
+| Block | When it shows | API and condition | Fields on screen | Editor |
+| --- | --- | --- | --- | --- |
+| Redirect | Always, when a default year exists | `getDefaultYear()` | Sends the browser to `/{year}` | **Editor:** the site home is whichever year has an active project and is newest |
+| 404 | No CREATORS lab at all | Same query | Nothing | **Editor:** at least one active lab named `YYYY CREATORS` |
+
+## `/[year]` — `app/[year]/page.js`
+
+404 when the year is not four digits or no matching lab exists. The page then loads that lab's projects, annual events, observers, the five latest public events, and the annual video.
+
+| Block | When it shows | API and condition | Fields on screen | Editor |
+| --- | --- | --- | --- | --- |
+| Project list (left column) | Always. Empty copy when the lab has no projects | `projects(labId, active: true)`, excluding the project tagged 年度觀察團 or “reviewing observer”. Sorted by `sequence` ascending | Team (Chinese names joined with `、`, English `displayName` joined with commas; if nobody is linked, `participationDisplay` with the `(N total participants)` suffix removed) and project title. Hover photo, desktop only (`min-width: 64rem`): first gallery photo, else `featuredPhotoMedia`, else `image1920Media`. The photo hides when the pointer is in the column padding or off a row | **Editor:** turn the project `active`. Set `sequence` for order. Link participants for the team name; otherwise the English participation text is used. Do not put the 年度觀察團 tag on a real project or it disappears from this list. Gallery photos whose description starts with `Backfilled` are ignored. The hover image is the first remaining gallery photo, then the featured photo, then the 1920 image |
+| Column titles 團隊 / 計畫 | Always, above the list | No extra query | Labels only | **—** |
+| Annual video | A matching press item exists | `lab(id).press`. `title` is exactly `Annual Video`, `state === "published"`, and `url` is set | Title is `titleZhTw`, else `title`. A YouTube URL becomes an embed plus poster; any other URL plays directly. The picture is not difference-blended | **Editor:** on the lab, publish a press item whose English title is exactly `Annual Video` and set `url`. A YouTube link is embedded. Any other link is played as a file. Chinese title is the on-screen title |
+| Reviewing observers | At least one person or collective | `allParticipants` and `allParticipantsCollective` of the lab project tagged 年度觀察團. A person needs an id and `state` other than `inactive` or `draft`. A collective needs an id. The first row is convener; the rest are observers | Name and photo. Bio prefers `introduction`, then `biography`; a collective uses `description`. Expanded assignments come from other projects' press: `pressTypeInfo.nameZhTw === "文章/專題"`, `state === "published"`, a `url`, and an author id on this roster. Shows team, project title, and report title | **Editor:** one project in the lab must be tagged 年度觀察團 (or “reviewing observer”). Its participant order matters: the first person is 召集人, everyone after is 觀察員. Draft or inactive people are hidden. Fill `introduction` (fallback `biography`) and the photo. A report appears only when that person is the author of a published `文章/專題` press item that has a URL, on some other project in the same lab |
+| Annual events | At least one event | `events(labId)` whose type is `annual_event`, whose name looks like “Annual Event”, or whose Chinese or English name contains 年度活動, and `state === "completed"`. `isPublic` is not required. Oldest start first | Name. Expanded: bilingual description, cover (`image1920Media`, else `featuredPhotoMedia`), `eventUrl` (blank counts as none), gallery. Gallery drops featured photos, photos with no URL, descriptions starting with `Backfilled`, and the same file as the cover. Sorted by `sequence` | **Editor:** mark the event completed and give it the annual-event type, or put 年度活動 in the name. Public is not required for this block. Cover is the 1920 image, else the featured photo. A blank event URL is treated as no link. Do not start a gallery description with `Backfilled` |
+| Right-column text and rules | The blocks above that exist | Same records | On desktop, while a project row is hovered, text and rules difference-blend over the hover photo. Images and the video stay in their own color, still above the photo | **—** |
+| Ticker | At least one public event, otherwise the slot is blank | Public events of this lab (`isPublic === true`), latest five by `startDatetime`, newest first. Today's date and the end date are ignored | Date plus Chinese name, else English. Links to `/{year}/events?event={id}` | **Editor:** tick the event public. The five with the latest start dates are shown, even if they already ended. The end date is not used |
+
+## `/[year]/projects/[id]` — `app/[year]/projects/[id]/page.js`
+
+404 when `id` is not numeric, `project(id)` is missing or `active !== true`, or the project's lab is not this year. **Editor:** the project must stay active and stay in this year's lab, or the URL 404s.
+
+Press used below is `state === "published"` except where an observer article is mentioned. **Editor:** other published press items that have a URL, and are not one of the titles below, are not shown anywhere.
+
+| Block | When it shows | API and condition | Fields on screen | Editor |
+| --- | --- | --- | --- | --- |
+| Aside: project title | Always | The project | `titleZhTw` / `title`. Click scrolls to the description | **Editor:** fill both language titles. An empty title still leaves the row |
+| Aside: team | Always | Participants, then collectives | Same team-name rule as the year page. Still shows `participationDisplay` when nobody is linked. Click scrolls to the team section | **Editor:** link people or a collective. The row stays even when the name is empty |
+| Aside section links | Only for sections that render on the right | See the rows below | 執行成果摘要, 公眾活動, 陪伴顧問, 年度觀察員 | **Editor:** a missing section removes its link. Title and team links always stay |
+| Residency type | The label always shows. No tags means the label only | `tags`, empty entries dropped | `nameZhTw` and `name` on one line | **Editor:** add tags. No tags means the heading with nothing under it |
+| Residency period | Always | `startDate`, `endDate`, formatted `04.10(三) 2024` | A missing date is blank. The `~` stays | **Editor:** set both dates. A missing side stays blank |
+| Cover | A URL exists | `image1920Media`, else `featuredPhotoMedia` | Image | **Editor:** upload the 1920 image, or the featured photo as fallback |
+| Description | Always | `descriptionZhTw` / `description` | Title again. Both languages empty shows “Not provided.” | **Editor:** write the Chinese and English descriptions or the page says “Not provided.” |
+| Team video | A published press URL parses as YouTube | First published press URL with `youtube.com/watch?v=`, `embed/`, `shorts/`, or `youtu.be/` | Video, poster, press title | **Editor:** publish a press item whose URL is a YouTube link. There is no special title. The first matching item is the one that plays |
+| Members | At least one person or collective. Otherwise the team name only | People first, then collectives | Name, photo (`image1920Media`; hidden when missing). A person's bio prefers `introduction`, then `biography`. A collective uses `description`. Both languages empty shows “Not provided.” | **Editor:** `introduction` is the bio the site prefers. `biography` is used only when introduction is empty. A collective bio is its description. No photo means no portrait |
+| Summary | Chinese or English content exists | Published press whose `title` is exactly `Summary of Project Outcomes` | `contentZhTw` / `content` | **Editor:** publish a press item titled exactly `Summary of Project Outcomes` and fill `content` / `contentZhTw`. A wrong title hides the section |
+| Public programs | At least one public event | Project `events` with `isPublic === true`, newest `startDatetime` first | Type (`eventTypes` with the annual-event type removed, else the first type), name, date and time, place. Expanded: bilingual description. No `eventUrl` button | **Editor:** tick the event public. This page does not show the event URL. Give a non-annual type if the type label should not say 年度活動 |
+| Program photo slider | Inside public programs, at least one photo | Project `photos` with an image URL whose description does not start with `Backfilled`, by `sequence` | Image. Alt text is the description, else the project title | **Editor:** `sequence` is the order. A description starting with `Backfilled` hides that photo |
+| Consultants | At least one author | Published press whose `title` is `ACCOMPANYING CONSULTANTS` or whose `titleZhTw` is 陪伴顧問. One row per author id | Name, bio, photo. No bio means the name only | **Editor:** publish that press item and set the author. The author's introduction, biography, and photo are what show. Repeating the same author does not add a second row |
+| Reviewing observer | At least one person | Press whose `pressTypeInfo.nameZhTw` is `文章/專題`. Grouped by author. A published item with a `url` but no author is still a row | Order: name, then each published report, then the bio. ` / 觀察報告` uses the report title's type and only when that person has a published report. The report title sits directly under the name. Unpublished articles omit the report line. Bio prefers `introduction`, then `biography`; hidden when both languages are empty | **Editor:** set the press type to `文章/專題` and set the author, or this block never starts. Publish it and set `url` or the report link is omitted and only the name and bio remain. The author's introduction is the bio |
+| Hashtags | At least one tag | Published press whose `title` is exactly `Hashtag`. Chinese and English `content` are paired by position. A missing `#` is added | Desktop and tablet: bottom-bar slot. Phone: after the last section | **Editor:** publish a press item titled exactly `Hashtag`. Put tags in `content` and `contentZhTw` in the same order so each Chinese tag lines up with its English tag |
+| TOP | In the page, visible after scrolling one viewport | No API | Scrolls that column to the top | **—** |
+
+## `/[year]/events` — `app/[year]/events/page.js`
+
+404 when the year lab is missing, `?page=` is not a positive integer, or the page is past the end. `?event={id}` wins: it opens that event on the page that contains it. Eight events per page.
+
+| Block | When it shows | API and condition | Fields on screen | Editor |
+| --- | --- | --- | --- | --- |
+| Search in the bottom bar | Desktop and tablet | No extra query. Filters the loaded list by event name, team name, and instructor names | Label is `{year} 活動` | **—** Search only matches fields already on the row |
+| Phone search | Below `md`, above the list | Same filter | Same label. The 活動 EVENTS column title is hidden; its underline stays | **—** |
+| Column titles | Always | No API | 活動 EVENTS (from `md`), 團隊 CREATORS (desktop container only). No type or date heading | **—** |
+| Rows | The current page of matches. “沒有符合的活動。” when a search matches nothing. “No events.” when the year has none | `events(labId)` with `isPublic === true`, newest `startDatetime` first | Type, bilingual name, team (project participants and collectives, else `participationDisplay`), date, time, `地點｜`, `講師｜`. Instructors are the event's own `participants`, not inherited participants. Expanded: bilingual description, cover, `eventUrl`, gallery (same photo rules as the year page) | **Editor:** tick public or the event is left off this list, including search. 講師 is only the people on this event, not people inherited from the project. Link the event to its project so the team name is filled. Same cover, URL, and `Backfilled` photo rules as the year page |
+
+## `/events` — `app/events/page.js`
+
+404 when there is no default year, or `?page=` / `?event=` fails the same checks as the year events page. Eight per page.
+
+| Block | When it shows | API and condition | Fields on screen | Editor |
+| --- | --- | --- | --- | --- |
+| Header | CREATORS only | Default year, not printed | | **—** |
+| Search | Same placement as `/[year]/events` | Filters name, team, and instructors | Label is 活動 | **—** |
+| Rows | Same as the year events page | Public events of every CREATORS year, newest start first. Duplicate ids are dropped | Same columns. The year is not a column | **Editor:** same public, instructor, and team rules as `/[year]/events` |
+
+## `/projects` — `app/projects/page.js`
+
+404 when there is no default year, `?page=` is not a positive integer, or the page is past the end. Eight per page. Search resets to page 1.
+
+| Block | When it shows | API and condition | Fields on screen | Editor |
+| --- | --- | --- | --- | --- |
+| Header | CREATORS only | Default year | | **—** |
+| Search in the bottom bar | Desktop and tablet | Filters team, project title, year, and observer names | Label is 團隊與計畫 | **—** |
+| Phone search | Below `md`, above the headings | Same filter | Same label, full content width | **—** |
+| Column titles | Always | No API | 團隊, 計畫, an empty year heading, 觀察員. No 年份 YEAR label | **—** |
+| Rows | Current page. “沒有符合的計畫。” or “No projects.” | `projects(labId, active: true)` for every year, newest year first, then `sequence`. The 年度觀察團 project is excluded. Duplicate ids are dropped | Team, title, year, observers. An observer is an author of that project's published `文章/專題` press who is also on that year's observer roster. Chinese and English names are one line. Desktop hover photo uses the same image rule and padding hide as the year page | **Editor:** `active` and `sequence` decide who is listed and the order inside a year. The observer column stays empty until that person is on the year's 年度觀察團 roster and is the author of this project's published `文章/專題` item. Hover photo follows the same gallery / featured / 1920 rule, and ignores `Backfilled` descriptions |
+
+## `/observers` — `app/observers/page.js`
+
+404 when there is no default year, or `?page=` is invalid or past the end. Six per page.
+
+| Block | When it shows | API and condition | Fields on screen | Editor |
+| --- | --- | --- | --- | --- |
+| Header | CREATORS only | Default year | No bottom-bar search | **—** |
+| Title and name search | Always | Filters `name` only, in the page | 年度觀察團 REVIEWING OBSERVER. Empty filter copy is “沒有符合的觀察員。” or “No observers.” | **—** Search matches the name only |
+| Rows | Current page | `getObservers` for every year, newest year first. Same roster rules as the year page, including convener first | Name, role, photo, bio, and published report assignments. The year is not shown | **Editor:** same roster, order, bio, photo, and published-report rules as the year-page 年度觀察團 block |
+
+## `/about` — `app/about/page.js`
+
+| Block | When it shows | API and condition | Fields on screen | Editor |
+| --- | --- | --- | --- | --- |
+| Header | Hidden | Default year is still loaded for `home` | | **—** |
+| Missing-content line | Lab `LAB037` or its first project is missing | `labs` by `code === "LAB037"`, then that lab's projects, lowest `sequence` | “About content (lab LAB037) is not in the backend yet.” | **Editor:** the about copy is the project with the lowest `sequence` in the lab whose code is `LAB037`. Another project in that lab is not this page |
+| Description and photos | The project exists. Empty cells are dropped | `descriptionZhTw` / `description`. Photos need an image URL and a description that does not start with `Backfilled`, by `sequence` | Three-column order: Chinese text, first three photos, English text, fourth photo, links, remaining photos | **Editor:** Chinese and English descriptions, and photos in `sequence` order. A description starting with `Backfilled` drops that photo. Photo order on the page is fixed around the text: 1–3, then 4, then the rest |
+| Links | Always, in that grid | Not from the API | FACEBOOK and INSTAGRAM render as muted text because `url` is null. C-LAB 官網 opens `https://clab.org.tw/` in a new tab | **Editor:** these three links are not editable in the backend. They are fixed in the site code |
+
+## `/publications` — `app/publications/page.js`
+
+| Block | When it shows | API and condition | Fields on screen | Editor |
+| --- | --- | --- | --- | --- |
+| Header | Hidden | Default year is still loaded for `home` | | **—** |
+| Empty line | The list is empty | Lab `code === "LAB037"`, project whose `title` is exactly `Publish CREATORS`, press with `state === "published"`, oldest year in the title first | “No publications.” | **Editor:** books are published press items on the project titled exactly `Publish CREATORS` in lab `LAB037`. Put a four-digit year in the title; that year sets the sort, oldest first |
+| Title | Every book | Press `titleZhTw` / `title` | | **Editor:** fill both language titles |
+| Description | When that language has HTML | `contentZhTw`, then `content` | Sanitized rich text. An empty language renders nothing | **Editor:** `contentZhTw` and `content`. An empty language is skipped, not a placeholder |
+| Cover | An image attachment exists (`mimetype` starts with `image/`) | First matching attachment URL | The image. With no image, a grey 3:4 box | **Editor:** attach an image file. The first image attachment is the cover |
+| Read / PDF | A PDF attachment exists (`mimetype` starts with `application/pdf`) | First matching attachment URL | With a cover: hover darkens the photo and centers “Read”. Click opens the PDF in a new tab. With a PDF and no cover: a PDF button instead, still a new tab | **Editor:** attach a PDF. The first PDF attachment is the file that opens. No PDF means the cover is not clickable |
