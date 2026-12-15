@@ -10,9 +10,28 @@ export const instant = false;
 export const metadata = { title: "出版 Publish", alternates: { canonical: "/publications" } };
 
 function Cover({ book }) {
-  if (!book.coverUrl) return <div className="aspect-[3/4] w-48 bg-zinc-100" aria-hidden />;
+  const image = book.coverUrl ? (
+    <Image src={book.coverUrl} alt="" width={1086} height={764} className="h-auto w-full" style={{ height: "auto" }} />
+  ) : (
+    <div className="aspect-[3/4] w-full bg-zinc-100" aria-hidden />
+  );
+
+  if (!book.pdfUrl || !book.coverUrl) return <div className="w-48 self-start">{image}</div>;
+
+  const label = ["Read", book.title.zh, book.title.en].filter(Boolean).join(" ");
   return (
-    <Image src={book.coverUrl} alt="" width={1086} height={764} className="h-auto w-48" style={{ height: "auto" }} />
+    <a
+      href={book.pdfUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      className="group relative block w-48 self-start"
+    >
+      {image}
+      <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/30 font-display text-sm text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+        Read
+      </span>
+    </a>
   );
 }
 
@@ -29,7 +48,7 @@ export default async function PublicationsPage() {
               <li key={book.id} className="grid gap-6 md:grid-cols-[1fr_1.2fr_12rem]">
                 <div className="flex flex-col items-start gap-3">
                   <Bilingual value={book.title} as="h2" className="font-medium" />
-                  {book.pdfUrl ? (
+                  {book.pdfUrl && !book.coverUrl ? (
                     <a
                       href={book.pdfUrl}
                       target="_blank"

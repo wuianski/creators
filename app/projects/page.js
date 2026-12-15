@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { EventBarSearch, EventSearchProvider } from "@/components/EventSearch";
 import ProjectsBrowser from "@/components/ProjectsBrowser";
 import SiteShell from "@/components/shell/SiteShell";
 import { getObservers } from "@/lib/graphql/queries/contributors";
@@ -8,7 +9,7 @@ import { getLabProjects } from "@/lib/graphql/queries/projects";
 // Rendered per request: the page number comes from ?page=.
 export const instant = false;
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 8;
 
 /** `?page=` as a positive integer; null when malformed. Missing means page 1. */
 function parsePage(value) {
@@ -79,10 +80,17 @@ export default async function AllProjectsPage({ searchParams }) {
   if (!page || page > pageCount) notFound();
 
   return (
-    <SiteShell year={headerYear} showYear={false} fill>
-      <main className="home-main mt-(--main-offset) flex min-h-0 flex-1 flex-col overflow-hidden px-5 md:px-[46px]">
-        <ProjectsBrowser projects={projects} initialPage={page} />
-      </main>
-    </SiteShell>
+    <EventSearchProvider>
+      <SiteShell
+        year={headerYear}
+        showYear={false}
+        fill
+        slot={<EventBarSearch label="團隊與計畫" className="h-full px-[31px]" />}
+      >
+        <main className="home-main mt-(--main-offset) flex min-h-0 flex-1 flex-col overflow-hidden px-5 md:px-[46px]">
+          <ProjectsBrowser projects={projects} initialPage={page} />
+        </main>
+      </SiteShell>
+    </EventSearchProvider>
   );
 }

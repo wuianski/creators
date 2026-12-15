@@ -40,7 +40,7 @@ export default function Ticker({ year, events }) {
   );
 
   return (
-    <div className="group flex h-full w-full items-center overflow-hidden text-ticker">
+    <div className="site-ticker group flex h-full w-full items-center overflow-hidden text-bar tracking-[-0.1em]">
       <span className="sr-only">近期活動 Upcoming events: </span>
       <span className="flex w-max animate-ticker group-hover:[animation-play-state:paused] group-focus-visible:[animation-play-state:paused]">
         {row(false)}

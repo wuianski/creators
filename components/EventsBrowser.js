@@ -1,24 +1,38 @@
 "use client";
 
 import { useState } from "react";
-import EventList from "@/components/EventList";
+import EventList, { EventColumnLabels } from "@/components/EventList";
+import { EventBarSearch, useEventSearch } from "@/components/EventSearch";
 import Pagination from "@/components/Pagination";
 import { scrollerFor } from "@/components/ProjectSectionLink";
 
 const PAGE_SIZE = 8;
 
 function matchesEvent(event, query) {
-  const text = [event.name?.zh, event.name?.en, event.team?.zh, event.team?.en]
+  const text = [
+    event.name?.zh,
+    event.name?.en,
+    event.team?.zh,
+    event.team?.en,
+    event.instructors?.label,
+    event.instructors?.en,
+  ]
     .filter(Boolean)
     .join(" ");
   return text.toLowerCase().includes(query);
 }
 
 /** All-years event list. The search box filters titles and team names without leaving the page. */
-export default function EventsBrowser({ events, initialPage = 1, initialOpenId = null }) {
-  const [query, setQuery] = useState("");
+export default function EventsBrowser({ events, initialPage = 1, initialOpenId = null, searchLabel = "活動" }) {
+  const { query } = useEventSearch();
   const [page, setPage] = useState(initialPage);
   const [openId, setOpenId] = useState(initialOpenId);
+  const [seenQuery, setSeenQuery] = useState(query);
+  if (query !== seenQuery) {
+    setSeenQuery(query);
+    setPage(1);
+    setOpenId(null);
+  }
 
   const keyword = query.trim().toLowerCase();
   const filtered = keyword ? events.filter((event) => matchesEvent(event, keyword)) : events;
@@ -35,26 +49,11 @@ export default function EventsBrowser({ events, initialPage = 1, initialOpenId =
   };
 
   return (
-    <>
+    <div className="@container min-w-0 w-full">
       <div data-sticky-header className="sticky top-0 z-10 -mx-5 bg-paper px-5 md:-mx-[46px] md:px-[46px]">
-        <div className="flex items-center justify-between gap-4 pb-6">
-          <h1 className="shrink-0 text-label font-semibold">
-            活動 <span lang="en">EVENTS</span>
-          </h1>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-              setOpenId(null);
-            }}
-            placeholder="搜尋"
-            aria-label="搜尋活動"
-            className="w-36 min-w-0 border border-ink bg-paper px-2 py-1 text-sm outline-none placeholder:text-muted md:w-56"
-          />
-        </div>
-        <div className="border-b border-ink" />
+        <h1 className="sr-only">活動 EVENTS</h1>
+        <EventBarSearch label={searchLabel} className="pb-6 md:hidden" />
+        <EventColumnLabels />
       </div>
       <div>
         {shown.length ? (
@@ -71,6 +70,6 @@ export default function EventsBrowser({ events, initialPage = 1, initialOpenId =
         )}
         <Pagination page={current} pageCount={pageCount} onChange={goTo} />
       </div>
-    </>
+    </div>
   );
 }

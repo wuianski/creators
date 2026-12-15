@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import EventList from "@/components/EventList";
-import Pagination from "@/components/Pagination";
+import EventsBrowser from "@/components/EventsBrowser";
+import { EventBarSearch, EventSearchProvider } from "@/components/EventSearch";
 import SiteShell from "@/components/shell/SiteShell";
 import { getLabEvents } from "@/lib/graphql/queries/events";
 import { getYear } from "@/lib/graphql/queries/labs";
@@ -59,34 +59,21 @@ export default async function EventsPage({ params, searchParams }) {
 
   const resolved = resolvePage(data.events, query);
   if (!resolved) notFound();
-  const { page, pageCount, openId } = resolved;
-
-  const shown = data.events.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-  const hrefFor = (n) => (n > 1 ? `/${year}/events?page=${n}` : `/${year}/events`);
+  const { page, openId } = resolved;
 
   return (
-    <SiteShell year={year} fill>
-      <main
-        key={`${page}:${openId ?? ""}`}
-        className="mt-(--main-offset) flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scrollbar-none px-5 pb-16 md:px-[46px]"
-      >
-        <div data-sticky-header className="sticky top-0 z-10 -mx-5 bg-paper px-5 md:-mx-[46px] md:px-[46px]">
-          <h1 className="pb-6 text-label font-semibold">
-            活動 <span lang="en">EVENTS</span>
-          </h1>
-          {shown.length ? <div className="border-b border-ink" /> : null}
-        </div>
-        <div>
-          <EventList
-            events={shown}
-            detailLink
-            showTeam
+    <EventSearchProvider>
+      <SiteShell year={year} fill slot={<EventBarSearch label={`${year} 活動`} className="h-full px-[31px]" />}>
+        <main className="mt-(--main-offset) flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scrollbar-none px-5 pb-16 md:px-[46px]">
+          <EventsBrowser
+            key={`${page}:${openId ?? ""}`}
+            events={data.events}
+            initialPage={page}
             initialOpenId={openId}
-            topBorder={false}
+            searchLabel={`${year} 活動`}
           />
-          <Pagination page={page} pageCount={pageCount} hrefFor={hrefFor} />
-        </div>
-      </main>
-    </SiteShell>
+        </main>
+      </SiteShell>
+    </EventSearchProvider>
   );
 }

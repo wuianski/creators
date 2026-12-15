@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import EventsBrowser from "@/components/EventsBrowser";
+import { EventBarSearch, EventSearchProvider } from "@/components/EventSearch";
 import SiteShell from "@/components/shell/SiteShell";
 import { getLabEvents } from "@/lib/graphql/queries/events";
 import { getDefaultYear, getYears } from "@/lib/graphql/queries/labs";
@@ -68,10 +69,12 @@ export default async function AllEventsPage({ searchParams }) {
   const { page, openId } = resolved;
 
   return (
-    <SiteShell year={headerYear} showYear={false} fill>
-      <main className="mt-(--main-offset) flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scrollbar-none px-5 pb-16 md:px-[46px]">
-        <EventsBrowser events={events} initialPage={page} initialOpenId={openId} />
-      </main>
-    </SiteShell>
+    <EventSearchProvider>
+      <SiteShell year={headerYear} showYear={false} fill slot={<EventBarSearch className="h-full px-[31px]" />}>
+        <main className="mt-(--main-offset) flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scrollbar-none px-5 pb-16 md:px-[46px]">
+          <EventsBrowser events={events} initialPage={page} initialOpenId={openId} />
+        </main>
+      </SiteShell>
+    </EventSearchProvider>
   );
 }

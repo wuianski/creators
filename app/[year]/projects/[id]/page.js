@@ -91,9 +91,10 @@ export default async function ProjectPage({ params }) {
   const hasSummary = Boolean(project.summary.zh || project.summary.en);
   const hasConsultants = project.advisors.length > 0;
   const hasPrograms = project.events.length > 0;
+  const hasObservers = project.observer.people.length > 0;
   const sections = SECTIONS.filter(
     (s) =>
-      (s.id !== "observer" || project.observer.reports.length) &&
+      (s.id !== "observer" || hasObservers) &&
       (s.id !== "summary" || hasSummary) &&
       (s.id !== "consultants" || hasConsultants) &&
       (s.id !== "programs" || hasPrograms),
@@ -224,29 +225,38 @@ export default async function ProjectPage({ params }) {
             </Section>
           ) : null}
 
-          {project.observer.reports.length ? (
+          {hasObservers ? (
             <Section {...SECTIONS[3]}>
-              <ul className="flex flex-col gap-6 pb-8">
-                {project.observer.reports.map((r) => (
-                  <li key={r.id} className="flex flex-col gap-2">
-                    {r.author.zh || r.author.en ? (
-                      <p className="text-[15px] font-semibold tracking-name">
-                        {r.author.zh}
-                        {r.author.zh && r.author.en ? " " : null}
-                        {r.author.en ? <span lang="en">{r.author.en}</span> : null}
-                      </p>
-                    ) : null}
-                    <a
-                      href={r.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-sm underline underline-offset-2 hover:opacity-60"
-                    >
-                      {r.title.zh ?? r.title.en}
-                    </a>
-                  </li>
+              <div className="flex flex-col gap-8 pb-8">
+                {project.observer.people.map((person) => (
+                  <div key={person.id} className="flex flex-col gap-4">
+                    <div>
+                      {person.name.zh || person.name.en ? (
+                        <p className="text-[15px] font-semibold tracking-name">
+                          {person.name.zh}
+                          {person.name.zh && person.name.en ? " " : null}
+                          {person.name.en ? <span lang="en">{person.name.en}</span> : null}
+                          {person.reports.length ? (
+                            <span className="text-sm font-normal tracking-normal"> / 觀察報告</span>
+                          ) : null}
+                        </p>
+                      ) : null}
+                      {person.reports.map((report) => (
+                        <a
+                          key={report.id}
+                          href={report.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block text-sm underline underline-offset-2 hover:opacity-60"
+                        >
+                          {report.title.zh ?? report.title.en}
+                        </a>
+                      ))}
+                    </div>
+                    {person.bio.zh || person.bio.en ? <BilingualHtml value={person.bio} /> : null}
+                  </div>
                 ))}
-              </ul>
+              </div>
             </Section>
           ) : null}
 

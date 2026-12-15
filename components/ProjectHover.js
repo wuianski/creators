@@ -124,7 +124,7 @@ export default function ProjectHover({ year, projects }) {
     const onMove = (e) => {
       moveTo(e.clientX, e.clientY);
       const row = e.target.closest("[data-project]");
-      if (row) showPhoto(row.getAttribute("data-project"));
+      showPhoto(row ? row.getAttribute("data-project") : "");
     };
 
     const onOver = (e) => {
@@ -185,9 +185,9 @@ export default function ProjectHover({ year, projects }) {
   }, [ready]);
 
   return (
-    <div ref={colRef} className="relative flex flex-col lg:min-h-0 lg:border-r lg:border-ink">
+    <div ref={colRef} className="relative flex flex-col lg:min-h-0">
       <div className="relative shrink-0 bg-paper px-5 md:px-[46px]">
-        <div className="flex justify-between border-b border-ink pb-[13px]">
+        <div className="photo-contrast relative z-(--z-header) flex justify-between border-b border-ink pb-[13px]">
           <SectionLabel zh="團隊" en="CREATORS" as="h2" />
           <SectionLabel zh="計畫" en="PROJECTS" />
         </div>
@@ -221,7 +221,7 @@ export default function ProjectHover({ year, projects }) {
             <div ref={layerRef} className="project-photo-follow" aria-hidden="true">
               {photos.map((p) => (
                 <div key={p.id} className="project-photo" data-project={p.id}>
-                  <Image src={p.src} alt="" fill sizes="33vw" className="object-cover" />
+                  <Image src={p.src} alt="" fill sizes="100vw" className="object-cover" />
                 </div>
               ))}
             </div>,

@@ -2,13 +2,25 @@
 
 import { useLayoutEffect, useState } from "react";
 import Bilingual from "@/components/Bilingual";
+import SectionLabel from "@/components/SectionLabel";
 import { scrollerFor } from "@/components/ProjectSectionLink";
 import RichText from "@/components/RichText";
 
 const LIST_GRID =
   "grid w-full min-w-0 grid-cols-1 gap-x-6 @xl:grid-cols-2 @4xl:grid-cols-[minmax(0,0.35fr)_minmax(0,2fr)_minmax(0,1.55fr)_minmax(0,1.5fr)]";
-const LIST_GRID_TEAM =
-  "grid w-full min-w-0 grid-cols-1 gap-x-8 gap-y-1 @xl:grid-cols-2 @4xl:grid-cols-[minmax(0,0.4fr)_minmax(0,2fr)_minmax(0,1.15fr)_minmax(0,1fr)]";
+export const LIST_GRID_TEAM =
+  "grid w-full min-w-0 grid-cols-1 gap-x-8 gap-y-1 @xl:grid-cols-2 @4xl:grid-cols-[var(--event-col-1)_var(--event-col-2)_var(--event-col-3)_minmax(0,1fr)]";
+
+/** Column titles for the all-years and year event lists. Place inside an `@container`. */
+export function EventColumnLabels() {
+  return (
+    <div className={`${LIST_GRID_TEAM} border-b border-ink pb-[13px]`}>
+      <span className="hidden @4xl:block" aria-hidden="true" />
+      <SectionLabel zh="活動" en="EVENTS" className="hidden md:block" />
+      <SectionLabel zh="團隊" en="CREATORS" className="hidden text-right @4xl:block" />
+    </div>
+  );
+}
 const ROW_GRID =
   "col-span-full grid min-w-0 w-full grid-cols-1 gap-x-8 gap-y-1 text-left @xl:grid-cols-subgrid @xl:items-start";
 const CELL = "min-w-0 text-left break-words";
@@ -17,20 +29,21 @@ function EventCells({ e, showTeam }) {
   const place = e.location?.zh ?? e.location?.en;
   return (
     <>
-      <p className={showTeam ? `${CELL} text-[12px]` : `${CELL} text-xs text-zinc-500`}>{e.type?.zh ?? e.type?.en}</p>
+      <p className={showTeam ? `${CELL} text-[14px]` : `${CELL} text-xs text-zinc-500`}>{e.type?.zh ?? e.type?.en}</p>
       <div className={CELL}>
         <Bilingual value={e.name} className={showTeam ? "font-medium" : undefined} enClassName={showTeam ? "" : "text-zinc-600"} />
       </div>
       {showTeam ? (
-        <div className={CELL}>
+        <div className={`${CELL} pb-[18px] md:pb-0`}>
           <Bilingual value={e.team} className="font-normal md:text-right" />
         </div>
       ) : null}
       {showTeam ? (
-        <div className={`${CELL} text-[12px]`}>
+        <div className={`${CELL} text-[14px] @4xl:ml-[60px]`}>
           {e.schedule?.date ? <span className="block tabular-nums">{e.schedule.date}</span> : null}
           {e.schedule?.time ? <span className="block tabular-nums">{e.schedule.time}</span> : null}
           {place ? <span className="block">{`地點｜${place}`}</span> : null}
+          {e.instructors?.label ? <span className="block">{`講師｜${e.instructors.label}`}</span> : null}
         </div>
       ) : (
         <>

@@ -7,10 +7,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Bilingual from "@/components/Bilingual";
+import { EventBarSearch, useEventSearch } from "@/components/EventSearch";
 import Pagination from "@/components/Pagination";
 import SectionLabel from "@/components/SectionLabel";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 8;
 
 const running = new WeakMap();
 
@@ -58,11 +59,12 @@ function TeamName({ value }) {
   );
 }
 
-const COLUMNS = "md:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)_minmax(0,0.65fr)]";
+const COLUMNS =
+  "md:grid-cols-[var(--project-col-1)_var(--project-col-2)_minmax(4.5rem,0.4fr)_minmax(0,1fr)]";
 
 function matchesQuery(project, query) {
   const names = (project.observers ?? []).flatMap((observer) => [observer.name?.zh, observer.name?.en]);
-  const text = [project.team?.zh, project.team?.en, project.title?.zh, project.title?.en, ...names]
+  const text = [project.team?.zh, project.team?.en, project.title?.zh, project.title?.en, project.year, ...names]
     .filter(Boolean)
     .join(" ");
   return text.toLowerCase().includes(query);
@@ -200,11 +202,23 @@ function ProjectRows({ projects }) {
               className={`grid gap-x-8 gap-y-1 pt-[3px] pb-[18px] text-body tracking-name ${COLUMNS}`}
             >
               <TeamName value={p.team} />
-              <Bilingual value={p.title} className="font-normal md:text-right" />
-              <div>
-                {(p.observers ?? []).map((observer) => (
-                  <Bilingual key={observer.id} value={observer.name} className="font-normal" />
-                ))}
+              <div className="pb-[18px] md:pb-0 md:text-right">
+                <Bilingual value={p.title} className="font-normal" />
+              </div>
+              <p className="text-[14px] tracking-name tabular-nums md:ml-[60px]">{p.year}</p>
+              <div className="text-[14px] tracking-name md:text-right">
+                {(p.observers ?? []).map((observer) => {
+                  const zh = observer.name?.zh;
+                  const en = observer.name?.en;
+                  if (!zh && !en) return null;
+                  return (
+                    <span key={observer.id} className="block font-normal">
+                      {zh}
+                      {zh && en ? " " : null}
+                      {en ? <span lang="en">{en}</span> : null}
+                    </span>
+                  );
+                })}
               </div>
             </Link>
           </li>
@@ -215,7 +229,7 @@ function ProjectRows({ projects }) {
             <div ref={layerRef} className="project-photo-follow" aria-hidden="true">
               {photos.map((p) => (
                 <div key={p.id} className="project-photo" data-project={p.id}>
-                  <Image src={p.src} alt="" fill sizes="33vw" className="object-cover" />
+                  <Image src={p.src} alt="" fill sizes="100vw" className="object-cover" />
                 </div>
               ))}
             </div>,
@@ -228,8 +242,13 @@ function ProjectRows({ projects }) {
 
 /** All-years project list. Search matches team names and project titles. */
 export default function ProjectsBrowser({ projects, initialPage = 1 }) {
-  const [query, setQuery] = useState("");
+  const { query } = useEventSearch();
   const [page, setPage] = useState(initialPage);
+  const [seenQuery, setSeenQuery] = useState(query);
+  if (query !== seenQuery) {
+    setSeenQuery(query);
+    setPage(1);
+  }
 
   const keyword = query.trim().toLowerCase();
   const filtered = keyword ? projects.filter((project) => matchesQuery(project, keyword)) : projects;
@@ -247,23 +266,12 @@ export default function ProjectsBrowser({ projects, initialPage = 1 }) {
     <div className="flex min-h-0 flex-1 flex-col">
       <div>
         <h1 className="sr-only">團隊與計畫</h1>
-        <div className="flex items-center justify-end pb-6">
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder="搜尋"
-            aria-label="搜尋團隊與計畫"
-            className="w-36 min-w-0 border border-ink bg-paper px-2 py-1 text-sm outline-none placeholder:text-muted md:w-56"
-          />
-        </div>
-        <div className={`grid gap-x-8 border-b border-ink pb-[13px] ${COLUMNS}`}>
+        <EventBarSearch label="團隊與計畫" className="pb-6 md:hidden" />
+        <div className={`photo-contrast relative z-(--z-header) grid gap-x-8 border-b border-ink pb-[13px] ${COLUMNS}`}>
           <SectionLabel zh="團隊" en="CREATORS" />
           <SectionLabel zh="計畫" en="PROJECTS" className="md:text-right" />
-          <SectionLabel zh="觀察員" en="OBSERVER" />
+          <span className="hidden md:block" aria-hidden="true" />
+          <SectionLabel zh="觀察員" en="OBSERVER" className="md:text-right" />
         </div>
       </div>
       <div data-projects-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none pb-16">

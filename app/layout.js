@@ -8,6 +8,7 @@ const display = Krona_One({
   weight: "400",
 });
 
+// Site sans. Weight 600 is what font-medium resolves to.
 const sans = Inter({
   variable: "--font-sans-face",
   subsets: ["latin"],
