@@ -1,12 +1,16 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useKeenSlider } from "keen-slider/react";
+import Lightbox from "yet-another-react-lightbox";
 import "keen-slider/keen-slider.min.css";
+import "yet-another-react-lightbox/styles.css";
 
 export default function EventPhotoSlider({ photos }) {
   const [current, setCurrent] = useState(0);
+  const [index, setIndex] = useState(-1);
+  const drag = useRef({ x: 0, moved: false });
   const multiple = photos.length > 1;
   const [sliderRef, instanceRef] = useKeenSlider({
     loop: multiple,
@@ -25,6 +29,8 @@ export default function EventPhotoSlider({ photos }) {
   });
 
   if (!photos.length) return null;
+
+  const slides = photos.map((photo) => ({ src: photo.url, alt: photo.alt || "" }));
 
   return (
     <div>
@@ -47,7 +53,19 @@ export default function EventPhotoSlider({ photos }) {
           }}
         >
           {photos.map((photo, i) => (
-            <div key={photo.id} className="keen-slider__slide bg-zinc-100">
+            <div
+              key={photo.id}
+              className="keen-slider__slide cursor-pointer bg-zinc-100"
+              onPointerDown={(e) => {
+                drag.current = { x: e.clientX, moved: false };
+              }}
+              onPointerMove={(e) => {
+                if (Math.abs(e.clientX - drag.current.x) > 8) drag.current.moved = true;
+              }}
+              onClick={() => {
+                if (!drag.current.moved) setIndex(i);
+              }}
+            >
               <Image
                 src={photo.url}
                 alt={photo.alt}
@@ -75,6 +93,13 @@ export default function EventPhotoSlider({ photos }) {
           ))}
         </div>
       ) : null}
+      <Lightbox
+        open={index >= 0}
+        index={index}
+        close={() => setIndex(-1)}
+        slides={slides}
+        controller={{ closeOnBackdropClick: true }}
+      />
     </div>
   );
 }

@@ -44,25 +44,27 @@ export default async function YearPage({ params }) {
       <main className="home-main relative mt-(--main-offset) grid min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none lg:grid-cols-[minmax(0,1fr)_var(--aside-width)] lg:overflow-hidden">
         <ProjectHover year={year} projects={projects} />
 
-        <aside className="year-aside relative flex min-h-0 flex-col gap-[50px] px-5 pb-10 scrollbar-none max-lg:z-10 md:px-[45px] lg:overflow-y-auto lg:overscroll-contain">
-          {annualVideo ? (
-            <section id="annual-video" aria-label={annualVideo.title}>
-              <ProjectVideo src={annualVideo.src} poster={annualVideo.posterUrl} title={annualVideo.title} />
-            </section>
-          ) : null}
-          {observers.length ? (
-            <section id="observers">
-              <SectionLabel zh="年度觀察團" en="REVIEWING OBSERVER" as="h2" className="pb-[13px]" />
-              <ObserverAccordion observers={observers} />
-            </section>
-          ) : null}
+        <aside className="year-aside relative flex min-h-0 flex-col max-lg:z-10">
+          <div className="flex min-h-0 flex-1 flex-col gap-[50px] px-5 pb-10 scrollbar-none md:px-[45px] lg:overflow-y-auto lg:overscroll-contain">
+            {annualVideo ? (
+              <section id="annual-video" aria-label={annualVideo.title}>
+                <ProjectVideo src={annualVideo.src} poster={annualVideo.posterUrl} title={annualVideo.title} />
+              </section>
+            ) : null}
+            {observers.length ? (
+              <section id="observers">
+                <SectionLabel zh="年度觀察團" en="REVIEWING OBSERVER" as="h2" className="pb-[13px]" />
+                <ObserverAccordion observers={observers} />
+              </section>
+            ) : null}
 
-          {events.length ? (
-            <section id="events">
-              <SectionLabel zh="年度活動" en="EVENTS" as="h2" className="pb-[13px]" />
-              <EventAccordion events={events} />
-            </section>
-          ) : null}
+            {events.length ? (
+              <section id="events">
+                <SectionLabel zh="年度活動" en="EVENTS" as="h2" className="pb-[13px]" />
+                <EventAccordion events={events} />
+              </section>
+            ) : null}
+          </div>
         </aside>
       </main>
     </SiteShell>

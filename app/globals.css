@@ -66,7 +66,9 @@
    * half of this gap (46px). Column 4 adds the remaining 60px as margin.
    * The first three columns keep the 0.4 / 2 / 1.15 ratio.
    */
-  --menu-left: calc(100vw - var(--home-width) - max(35vw - var(--home-width), 12rem));
+  --menu-left: calc(
+    100vw - var(--home-width) - max(35vw - var(--home-width), 12rem)
+  );
   --event-before: calc(var(--menu-left) - 46px - 110px);
   --event-col-1: calc(var(--event-before) * 0.4 / 3.55);
   --event-col-2: calc(var(--event-before) * 2 / 3.55);
@@ -344,8 +346,12 @@
   }
 
   /* Tailwind v4 strips --color-* outside @theme, so ink borders are set directly. */
-  .home-main:has(#projects li:is(:hover, :focus-within)) #projects :is(*, ::before, ::after),
-  body:has(#projects li:is(:hover, :focus-within)) .photo-contrast :is(*, ::before, ::after) {
+  .home-main:has(#projects li:is(:hover, :focus-within))
+    #projects
+    :is(*, ::before, ::after),
+  body:has(#projects li:is(:hover, :focus-within))
+    .photo-contrast
+    :is(*, ::before, ::after) {
     border-color: #fff;
   }
 
@@ -371,7 +377,7 @@
   .year-aside::before {
     top: 0;
     bottom: 0;
-    left: -45px;
+    left: 1px;
     width: 1px;
   }
 
@@ -397,7 +403,9 @@
     z-index: var(--z-header);
   }
 
-  body:has(#projects li:is(:hover, :focus-within)) .year-aside :is(h2, button, a, [lang]) {
+  body:has(#projects li:is(:hover, :focus-within))
+    .year-aside
+    :is(h2, button, a, [lang]) {
     position: relative;
     z-index: var(--z-header);
     color: #fff;
@@ -405,8 +413,14 @@
     mix-blend-mode: difference;
   }
 
-  body:has(#projects li:is(:hover, :focus-within)) .year-aside :is(h2, button, [lang]) :is(a, span, p),
-  body:has(#projects li:is(:hover, :focus-within)) .year-aside #annual-video :is(button, a, [lang]) {
+  body:has(#projects li:is(:hover, :focus-within))
+    .year-aside
+    :is(h2, button, [lang])
+    :is(a, span, p),
+  body:has(#projects li:is(:hover, :focus-within))
+    .year-aside
+    #annual-video
+    :is(button, a, [lang]) {
     position: static;
     z-index: auto;
     color: inherit;
@@ -415,8 +429,13 @@
   }
 
   body:has(#projects li:is(:hover, :focus-within)) .year-aside::before,
-  body:has(#projects li:is(:hover, :focus-within)) .year-aside ul.divide-y::before,
-  body:has(#projects li:is(:hover, :focus-within)) .year-aside ul.divide-y > li:not(:first-child)::before {
+  body:has(#projects li:is(:hover, :focus-within))
+    .year-aside
+    ul.divide-y::before,
+  body:has(#projects li:is(:hover, :focus-within))
+    .year-aside
+    ul.divide-y
+    > li:not(:first-child)::before {
     background: #fff;
     mix-blend-mode: difference;
   }

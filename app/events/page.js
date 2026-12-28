@@ -70,9 +70,9 @@ export default async function AllEventsPage({ searchParams }) {
 
   return (
     <EventSearchProvider>
-      <SiteShell year={headerYear} showYear={false} fill slot={<EventBarSearch className="h-full px-[31px]" />}>
+      <SiteShell year={headerYear} showYear={false} fill slot={<EventBarSearch label="全部活動" className="h-full px-[31px]" />}>
         <main className="mt-(--main-offset) flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain scrollbar-none px-5 pb-16 md:px-[46px]">
-          <EventsBrowser events={events} initialPage={page} initialOpenId={openId} />
+          <EventsBrowser events={events} initialPage={page} initialOpenId={openId} searchLabel="全部活動" />
         </main>
       </SiteShell>
     </EventSearchProvider>

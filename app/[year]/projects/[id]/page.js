@@ -109,9 +109,9 @@ export default async function ProjectPage({ params }) {
 
   return (
     <SiteShell year={year} fill slot={hashtags}>
-      <main className="relative mt-(--main-offset) grid min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-none lg:grid-cols-[400px_minmax(0,1fr)] lg:overflow-hidden">
-        <aside className="flex flex-col px-5 text-sm md:px-[45px] lg:min-h-0 lg:border-r lg:border-ink">
-          <div className="flex flex-col lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:scrollbar-none">
+      <main className="relative grid min-h-0 flex-1 overflow-y-auto overscroll-contain pt-(--main-offset) scrollbar-none lg:grid-cols-[400px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
+        <aside className="flex min-h-0 flex-col px-5 text-sm md:px-[45px] lg:overflow-hidden lg:border-r lg:border-ink">
+          <div className="shrink-0">
             <ProjectSectionLink
               href="#description"
               data-aside-align
@@ -124,14 +124,17 @@ export default async function ProjectPage({ params }) {
               <Label zh="團隊" en="CREATORS" />
               <Bilingual value={project.team} className="text-body font-medium" />
             </ProjectSectionLink>
-            <nav aria-label="Sections" className="flex flex-col border-t border-ink">
-              {sections.map((s) => (
-                <ProjectSectionLink key={s.id} href={`#${s.id}`} className="border-b border-ink py-2 text-xs hover:opacity-60">
-                  {s.zh} <span lang="en">{s.en}</span>
-                </ProjectSectionLink>
-              ))}
-            </nav>
           </div>
+          <nav
+            aria-label="Sections"
+            className="flex flex-col border-t border-ink lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:scrollbar-none"
+          >
+            {sections.map((s) => (
+              <ProjectSectionLink key={s.id} href={`#${s.id}`} className="border-b border-ink py-2 text-xs hover:opacity-60">
+                {s.zh} <span lang="en">{s.en}</span>
+              </ProjectSectionLink>
+            ))}
+          </nav>
           <div className="mt-auto shrink-0">
             <div className="flex flex-col gap-2 border-t border-ink pt-2 pb-2 max-lg:border-t-0">
               <Label zh="進駐類型" en="RESIDENCY TYPE" />
