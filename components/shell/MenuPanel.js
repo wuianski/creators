@@ -78,7 +78,7 @@ export default function MenuPanel({ year, years, sections, upcoming }) {
 
           {upcoming.length ? (
             <section className="md:hidden">
-              <h2 className="text-label">近期活動 UPCOMING EVENTS</h2>
+              <h2 className="text-label">精選活動 SELECTED EVENTS</h2>
               <ul className="mt-3 divide-y divide-paper/40 border-t border-paper/40">
                 {upcoming.map((e) => (
                   <li key={e.id}>

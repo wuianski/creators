@@ -7,7 +7,7 @@ function eventText(e) {
 }
 
 /**
- * 近期活動 marquee for the bottom bar; renders nothing when there are no events.
+ * 精選活動 marquee for the bottom bar; renders nothing when there are no events.
  * Two copies of the row loop seamlessly; motion stops for reduced-motion users.
  */
 export default function Ticker({ year, events }) {
@@ -41,7 +41,7 @@ export default function Ticker({ year, events }) {
 
   return (
     <div className="site-ticker group flex h-full w-full items-center overflow-hidden text-bar tracking-[-0.1em]">
-      <span className="sr-only">近期活動 Upcoming events: </span>
+      <span className="sr-only">精選活動 Selected events: </span>
       <span className="flex w-max animate-ticker group-hover:[animation-play-state:paused] group-focus-visible:[animation-play-state:paused]">
         {row(false)}
         {row(true)}
